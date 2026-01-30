@@ -9,4 +9,6 @@ export {
 
 export { selectAllRequests, selectHasPendingRequest } from './requestsSlice';
 
+export { createRequestAndNotify, updateRequestStatusAndNotify, deleteRequestAndNotify } from './requestThunks';
+
 export type { ExchangeRequest, RequestStatus } from '../../api/types';

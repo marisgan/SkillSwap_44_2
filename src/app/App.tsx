@@ -8,6 +8,8 @@ import { hydrateAuthFromStorage } from '../features/auth';
 import { fetchSubcategories } from '../entities/subcategory/model';
 import { fetchSkills } from '../entities/skills/model';
 import { fetchCities } from '../entities/city/model';
+import { hydrateRequests } from '../features/requests';
+import { hydrateNotifications } from '../features/notifications';
 
 const AppContent = () => {
   const didInit = useRef(false);
@@ -29,6 +31,10 @@ const AppContent = () => {
       .then(() => dispatch(getUsersThunk()).unwrap())
       .then(() => {
         dispatch(hydrateAuthFromStorage());
+
+        // ВАЖНО: подтягиваем заявки и уведомления из localStorage
+        dispatch(hydrateRequests());
+        dispatch(hydrateNotifications());
       })
       .catch((e) => {
         console.error('Ошибка инициализации приложения', e);

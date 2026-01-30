@@ -11,6 +11,9 @@ import avatarPlaceholder from '/src/shared/assets/user-circle.png';
 import { useAppDispatch, useAppSelector } from '../../app/providers/store';
 import { logout } from '../../features/auth';
 import { selectCurrentUser } from '../../entities/user/model/selectors';
+import { selectCurrentUserId } from '../../features/auth/selectors';
+import { selectUnreadCountByUser } from '../../features/notifications';
+import NotificationsPopup from '../NotificationsPopup/NotificationsPopup';
 
 export interface HeaderProps {
   isAuth?: boolean;
@@ -39,15 +42,30 @@ const Header: React.FC<HeaderProps> = ({
   const avatarSrc = isAuth && user?.avatarUrl ? user.avatarUrl : avatarPlaceholder;
   const userName = user?.name ?? 'Профиль';
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
+
+  const [isNotifOpen, setIsNotifOpen] = React.useState(false);
+  const [anchorRect, setAnchorRect] = React.useState<DOMRect | null>(null);
+
   const dispatch = useAppDispatch();
+
+  const currentUserId = useAppSelector(selectCurrentUserId);
+  const unreadCount = useAppSelector(
+    currentUserId ? selectUnreadCountByUser(currentUserId) : () => 0
+  );
 
   const handleLogout = () => {
     dispatch(logout());
     setIsMenuOpen(false);
+    setIsNotifOpen(false);
   };
 
-  const toggleMenu = () => {
-    setIsMenuOpen((prev) => !prev);
+  const toggleMenu = () => setIsMenuOpen((prev) => !prev);
+
+  const toggleNotifications = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setAnchorRect(rect);
+    setIsNotifOpen((prev) => !prev);
+    setIsMenuOpen(false);
   };
 
   return (
@@ -65,11 +83,7 @@ const Header: React.FC<HeaderProps> = ({
 
         {showSearch && (
           <div className={styles.search}>
-            <Search
-              value={searchValue}
-              onChange={onSearchChange || (() => {})}
-              placeholder='Искать навык'
-            />
+            <Search value={searchValue} onChange={onSearchChange || (() => {})} placeholder='Искать навык' />
           </div>
         )}
 
@@ -96,9 +110,22 @@ const Header: React.FC<HeaderProps> = ({
             <>
               <div className={styles.iconGroup}>
                 <Icon name='moon' className={styles.icon} />
-                <Icon name='notification' className={styles.icon} />
+
+                <button
+                  type='button'
+                  className={styles.iconButton}
+                  aria-label='Уведомления'
+                  onClick={toggleNotifications}
+                >
+                  <span className={styles.notificationWrapper}>
+                    <Icon name='notification' className={styles.icon} />
+                    {unreadCount > 0 && <span className={styles.notificationDot} />}
+                  </span>
+                </button>
+
                 <Icon name='like' className={styles.icon} />
               </div>
+
               <div
                 onClick={toggleMenu}
                 className={styles.profileWrapper}
@@ -129,6 +156,12 @@ const Header: React.FC<HeaderProps> = ({
                   </div>
                 )}
               </div>
+
+              <NotificationsPopup
+                isOpen={isNotifOpen}
+                onClose={() => setIsNotifOpen(false)}
+                anchorRect={anchorRect}
+              />
             </>
           )}
         </div>
