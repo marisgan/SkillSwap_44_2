@@ -12,61 +12,39 @@
 
   background: var(--color-card);
   border: 1px solid var(--color-toggle);
-  border-radius: 1.5rem;
-  padding: 2rem;
+  border-radius: 24px;
+  padding: 32px;
 
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-
   max-height: calc(100vh - 32px);
   overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-@media (max-width: 900px) {
-  .popup {
-    left: 16px !important;
-    right: 16px;
-    width: auto;
-  }
 }
 
 .sectionHeader {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
+  align-items: center;
+  margin-bottom: 20px;
 }
 
 .sectionTitle {
+  font-size: 28px;
+  font-weight: 700;
   margin: 0;
-  font-family: var(--font-roboto), serif;
-  font-variation-settings:
-    'wght' 700,
-    'wdth' 100;
-  font-size: 1.75rem;
-  color: var(--color-text);
 }
 
 .sectionTitleSmall {
+  font-size: 22px;
+  font-weight: 700;
   margin: 0;
-  font-family: var(--font-roboto), serif;
-  font-variation-settings:
-    'wght' 700,
-    'wdth' 100;
-  font-size: 1.5rem;
-  color: var(--color-text);
 }
 
 .sectionAction {
-  background: transparent;
   border: none;
+  background: transparent;
   cursor: pointer;
-  font-family: var(--font-roboto), serif;
-  font-variation-settings:
-    'wght' 500,
-    'wdth' 100;
-  color: var(--color-accent, #6c9f2e);
+  font-size: 14px;
+  color: var(--color-accent);
 }
 
 .sectionAction:disabled {
@@ -74,31 +52,7 @@
   cursor: default;
 }
 
-.divider {
-  height: 1px;
-  background: var(--color-toggle);
-  margin: 2rem 0;
-}
-
 .empty {
-  padding: 1.25rem 0;
+  padding: 20px 0;
   color: var(--color-text-secondary);
-}
-a .centerInPopup {
-  position: static !important;
-  bottom: auto !important;
-  left: auto !important;
-
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  z-index: auto;
-}
-
-.itemInPopup {
-  width: 100% !important;
-}
-
-.itemRead {
-  opacity: 0.8;
 }

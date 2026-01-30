@@ -7,6 +7,8 @@ export interface NotificationCenterProps {
   className?: string;
   itemClassName?: string;
   dismissible?: boolean;
+
+  variant?: 'toast' | 'inline';
 }
 
 const NotificationCenter: React.FC<NotificationCenterProps> = ({
@@ -14,6 +16,7 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
   className = '',
   itemClassName = '',
   dismissible = true,
+  variant = 'toast',
 }) => {
   const [visibleNotifications, setVisibleNotifications] = useState(notifications);
 
@@ -25,14 +28,16 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
     setVisibleNotifications((prev) => prev.filter((n) => n.id !== idToRemove));
   };
 
+  const rootClass = variant === 'inline' ? styles.centerInline : styles.centerToast;
+
   return (
-    <div className={`${styles.center} ${className}`}>
+    <div className={`${rootClass} ${className}`}>
       {visibleNotifications.map((notif) => (
         <Notification
           key={notif.id}
           {...notif}
-          onDismiss={dismissible ? () => handleDismiss(notif.id!) : undefined}
           className={`${styles.fadeIn} ${itemClassName}`}
+          onDismiss={dismissible ? () => handleDismiss(notif.id!) : undefined}
         />
       ))}
     </div>
