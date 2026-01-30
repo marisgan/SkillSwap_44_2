@@ -1,16 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Notification, type NotificationProps } from './Notification';
 import styles from './NotificationCenter.module.scss';
 
 export interface NotificationCenterProps {
   notifications: Omit<NotificationProps, 'onDismiss'>[];
+  className?: string;
+  itemClassName?: string;
+  dismissible?: boolean;
 }
 
-const NotificationCenter: React.FC<NotificationCenterProps> = ({ notifications }) => {
-  // Для анимации: будем отображать только те, что ещё не удалены
+const NotificationCenter: React.FC<NotificationCenterProps> = ({
+  notifications,
+  className = '',
+  itemClassName = '',
+  dismissible = true,
+}) => {
   const [visibleNotifications, setVisibleNotifications] = useState(notifications);
 
-  // Обновляем список при изменении входящих уведомлений
   useEffect(() => {
     setVisibleNotifications(notifications);
   }, [notifications]);
@@ -20,13 +26,13 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({ notifications }
   };
 
   return (
-    <div className={styles.center}>
+    <div className={`${styles.center} ${className}`}>
       {visibleNotifications.map((notif) => (
         <Notification
           key={notif.id}
           {...notif}
-          onDismiss={() => handleDismiss(notif.id!)}
-          className={styles.fadeIn}
+          onDismiss={dismissible ? () => handleDismiss(notif.id!) : undefined}
+          className={`${styles.fadeIn} ${itemClassName}`}
         />
       ))}
     </div>

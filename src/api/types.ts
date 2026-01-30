@@ -57,3 +57,22 @@ export interface ExchangeRequest {
   createdAt: string;
   updatedAt: string;
 }
+
+export type NotificationType =
+  | 'exchange_proposed'
+  | 'exchange_accepted'
+  | 'exchange_rejected'
+  | 'exchange_in_progress'
+  | 'exchange_done'
+  | 'exchange_canceled';
+
+export interface AppNotification {
+  id: string;
+  userId: number;
+  actorUserId: number;
+  type: NotificationType;
+  requestId: string;
+  skillId: number;
+  createdAt: string;
+  isRead: boolean;
+}
