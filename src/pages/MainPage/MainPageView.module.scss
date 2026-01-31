@@ -10,7 +10,7 @@
   display: flex;
   gap: 8px;
   padding: 32px 0px 0px 32px;
-  background-color: #f9faf7;
+  background-color: var(--color-background);
   overflow: hidden;           //  запрещаем общий скролл
 }
 
@@ -22,4 +22,22 @@
   overflow-y: auto;           //  добавляем скролл
   padding-left: 16px;
   padding-bottom: 3.75rem;
+
+  &::-webkit-scrollbar {
+    width: 0.5rem;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--color-disabled);
+    border-radius: 0.5rem;
+    min-height: 2.5rem;
+  }
+
+  &::-webkit-scrollbar-button {
+    display: none;
+  }
 }
