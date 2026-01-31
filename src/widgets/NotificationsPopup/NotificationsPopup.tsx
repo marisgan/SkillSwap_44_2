@@ -7,6 +7,7 @@ import styles from './NotificationsPopup.module.scss';
 import { useAppDispatch, useAppSelector } from '../../app/providers/store';
 import { selectCurrentUser } from '../../entities/user/model/selectors';
 import { selectAllUsers } from '../../entities/user/model';
+import { Text } from '../../shared/ui/text';
 
 import {
   clearReadForUser,
@@ -27,7 +28,7 @@ type Props = {
 
 type Pos = { top: number; left: number };
 
-const GAP = 8;
+const GAP = 20;
 const VIEWPORT_PAD = 16;
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
@@ -131,11 +132,11 @@ const NotificationsPopup: React.FC<Props> = ({ isOpen, onClose, anchorRect }) =>
       const el = popupRef.current;
       if (!el) return;
 
-      const popupW = el.offsetWidth || 720;
+      const popupW = el.offsetWidth || 556;
       const popupH = el.offsetHeight || 400;
 
-      let left = Math.round(anchorRect.right + GAP);
-      let top = Math.round(anchorRect.bottom + GAP);
+      const left = Math.round(anchorRect.right - popupW);
+      const top = Math.round(anchorRect.bottom + GAP);
 
       const maxLeft = window.innerWidth - popupW - VIEWPORT_PAD;
       const maxTop = window.innerHeight - popupH - VIEWPORT_PAD;
@@ -177,43 +178,44 @@ const NotificationsPopup: React.FC<Props> = ({ isOpen, onClose, anchorRect }) =>
         onClick={(e) => e.stopPropagation()}
       >
         {/* HEADER */}
-        <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>Новые уведомления</h2>
+        <div className={styles.newWrapper}>
+          <div className={styles.sectionHeader}>
+            <Text variant='h2'>Новые уведомления</Text>
+            <button
+              onClick={onReadAll}
+              className={styles.sectionAction}
+              disabled={unreadUi.length === 0}
+            >
+              <Text variant='h4'>Прочитать все</Text>
+            </button>
+          </div>
 
-          <button
-            type='button'
-            className={styles.sectionAction}
-            onClick={onReadAll}
-            disabled={unreadUi.length === 0}
-          >
-            Прочитать все
-          </button>
+          {unreadUi.length === 0 ? (
+            <div className={styles.empty}>Нет новых уведомлений</div>
+          ) : (
+            <NotificationCenter notifications={unreadUi} dismissible={false} variant='inline' />
+          )}
         </div>
+        <div className={styles.readWrapper}>
+          <div className={styles.sectionHeader}>
+            <Text variant='h2'>Просмотренные</Text>
 
-        {unreadUi.length === 0 ? (
-          <div className={styles.empty}>Нет новых уведомлений</div>
-        ) : (
-          <NotificationCenter notifications={unreadUi} dismissible={false} variant='inline' />
-        )}
+            <button
+              type='button'
+              className={styles.sectionAction}
+              onClick={onClearRead}
+              disabled={readUi.length === 0}
+            >
+              <Text variant='h4'>Очистить</Text>
+            </button>
+          </div>
 
-        <div className={styles.sectionHeader}>
-          <h3 className={styles.sectionTitleSmall}>Просмотренные</h3>
-
-          <button
-            type='button'
-            className={styles.sectionAction}
-            onClick={onClearRead}
-            disabled={readUi.length === 0}
-          >
-            Очистить
-          </button>
+          {readUi.length === 0 ? (
+            <div className={styles.empty}>Пока нет просмотренных</div>
+          ) : (
+            <NotificationCenter notifications={readUi} dismissible={false} variant='inline' />
+          )}
         </div>
-
-        {readUi.length === 0 ? (
-          <div className={styles.empty}>Пока нет просмотренных</div>
-        ) : (
-          <NotificationCenter notifications={readUi} dismissible={false} variant='inline' />
-        )}
       </div>
     </div>,
     modalRoot

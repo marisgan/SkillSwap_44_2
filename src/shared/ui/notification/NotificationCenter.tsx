@@ -36,6 +36,7 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
         <Notification
           key={notif.id}
           {...notif}
+          variant={variant}
           className={`${styles.fadeIn} ${itemClassName}`}
           onDismiss={dismissible ? () => handleDismiss(notif.id!) : undefined}
         />

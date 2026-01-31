@@ -6,45 +6,33 @@
 }
 
 .popup {
-  position: fixed;
-  width: 720px;
-  max-width: calc(100vw - 32px);
+  position: absolute;
 
   background: var(--color-card);
   border: 1px solid var(--color-toggle);
   border-radius: 24px;
-  padding: 32px;
+  padding: 3.75rem;
 
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
   max-height: calc(100vh - 32px);
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  width: 34.75rem;
 }
 
 .sectionHeader {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.sectionTitle {
-  font-size: 28px;
-  font-weight: 700;
-  margin: 0;
-}
-
-.sectionTitleSmall {
-  font-size: 22px;
-  font-weight: 700;
-  margin: 0;
+  align-items: flex-end;
 }
 
 .sectionAction {
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  font-size: 14px;
   color: var(--color-accent);
+  cursor: pointer;
+  background-color: transparent;
+  border: none;
 }
 
 .sectionAction:disabled {
@@ -53,6 +41,12 @@
 }
 
 .empty {
-  padding: 20px 0;
   color: var(--color-text-secondary);
+}
+
+.newWrapper,
+.readWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
 }

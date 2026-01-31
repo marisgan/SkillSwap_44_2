@@ -9,18 +9,38 @@
   height: 4.5rem;
 }
 
+.notificationInline {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  background-color: var(--color-card);
+}
+
+.messageWrapper {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.textWrapper {
+  display: flex;
+  flex-direction: column;
+}
+
 .icon {
   width: 1.5rem;
   height: 1.5rem;
   color: var(--color-text);
 }
 
-.text {
-  font-size: 1.25rem;
-  font-family: var(--font-jost), serif;
-  font-variation-settings: 'wght' 500;
+.iconInline {
+  width: 2.5rem !important;
+  height: 2.5rem !important;
   color: var(--color-text);
-  flex-grow: 1;
+}
+
+.text {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

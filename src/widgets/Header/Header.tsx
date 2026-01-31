@@ -45,7 +45,7 @@ const Header: React.FC<HeaderProps> = ({
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
 
   const [isNotifOpen, setIsNotifOpen] = React.useState(false);
-  const [anchorRect, setAnchorRect] = React.useState<DOMRect | null>(null);
+  const [anchorRect, setAnchorRect] = React.useState<DOMRect | undefined>(undefined);
 
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -64,8 +64,8 @@ const Header: React.FC<HeaderProps> = ({
 
   const toggleMenu = () => setIsMenuOpen((prev) => !prev);
 
-  const toggleNotifications = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
+  const toggleNotifications = () => {
+    const rect = document.getElementById('profileWrapper')?.getBoundingClientRect();
     setAnchorRect(rect);
     setIsNotifOpen((prev) => !prev);
     setIsMenuOpen(false);
@@ -150,9 +150,6 @@ const Header: React.FC<HeaderProps> = ({
                 >
                   <Icon name={theme === 'light' ? 'moon' : 'sun'} className={styles.icon} />
                 </button>
-                <Icon name='notification' className={styles.icon} />
-                <Icon name='moon' className={styles.icon} />
-
                 <button
                   type='button'
                   className={styles.iconButton}
@@ -164,7 +161,6 @@ const Header: React.FC<HeaderProps> = ({
                     {unreadCount > 0 && <span className={styles.notificationDot} />}
                   </span>
                 </button>
-
                 <Icon name='like' className={styles.icon} />
               </div>
 
@@ -173,6 +169,7 @@ const Header: React.FC<HeaderProps> = ({
                 className={styles.profileWrapper}
                 aria-expanded={isMenuOpen}
                 aria-haspopup='true'
+                id='profileWrapper'
               >
                 <span className={styles.profileText}>{`${userName}`}</span>
                 <Avatar
