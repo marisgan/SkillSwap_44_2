@@ -5,10 +5,10 @@ import { selectCurrentUser } from '../../entities/user/model/selectors';
 import { selectAllUsers } from '../../entities/user/model';
 import { selectSkills } from '../../entities/skills/model';
 import {
-  deleteRequest,
   hydrateRequests,
   selectAllRequests,
-  updateRequestStatus,
+  updateRequestStatusAndNotify,
+  deleteRequestAndNotify,
 } from '../../features/requests';
 import type { RequestStatus, ExchangeRequest } from '../../api/types';
 
@@ -61,11 +61,11 @@ const UserRequests = () => {
   const getSkillName = (skillId: number) =>
     skills.find((s) => s.id === skillId)?.name ?? `Skill#${skillId}`;
 
-  const onAccept = (id: string) => dispatch(updateRequestStatus({ id, status: 'accepted' }));
-  const onReject = (id: string) => dispatch(updateRequestStatus({ id, status: 'rejected' }));
-  const onStart = (id: string) => dispatch(updateRequestStatus({ id, status: 'inProgress' }));
-  const onDone = (id: string) => dispatch(updateRequestStatus({ id, status: 'done' }));
-  const onCancelOutbox = (id: string) => dispatch(deleteRequest({ id }));
+  const onAccept = (id: string) => dispatch(updateRequestStatusAndNotify({ id, status: 'accepted' }));
+  const onReject = (id: string) => dispatch(updateRequestStatusAndNotify({ id, status: 'rejected' }));
+  const onStart = (id: string) => dispatch(updateRequestStatusAndNotify({ id, status: 'inProgress' }));
+  const onDone = (id: string) => dispatch(updateRequestStatusAndNotify({ id, status: 'done' }));
+  const onCancelOutbox = (id: string) => dispatch(deleteRequestAndNotify({ id }));
 
   const renderActions = (r: ExchangeRequest) => {
     if (tab === 'inbox') {
