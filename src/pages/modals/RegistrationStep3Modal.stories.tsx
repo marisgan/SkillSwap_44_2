@@ -1,161 +1,105 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { RegistrationStep3Modal } from './RegistrationStep3Modal';
-import { useState } from 'react';
+import type { SkillType } from '../../widgets/SkillDescription/SkillDescription';
+
+// Пример данных навыка
+const mockSkill: SkillType = {
+  id: 1,
+  name: 'Веб‑разработка на React',
+  description:
+    'Создаю интерактивные пользовательские интерфейсы с использованием React, TypeScript и современных подходов к архитектуре фронтенда. Опыт — 5 лет.',
+  category: 'Программирование',
+  subcategory: 'Frontend',
+  images: [
+    'https://example.com/img1.jpg',
+    'https://example.com/img2.jpg',
+  ],
+  userId: 123,
+};
 
 const meta: Meta<typeof RegistrationStep3Modal> = {
-  title: 'Components/Modals/RegistrationStep3Modal',
+  title: 'Widgets/RegistrationStep3Modal',
   component: RegistrationStep3Modal,
   tags: ['autodocs'],
-  parameters: {
-    layout: 'fullscreen',
-    backgrounds: {
-      default: 'light',
-      values: [
-        { name: 'light', value: '#ffffff' },
-        { name: 'gray', value: '#f5f5f5' },
-      ],
-    },
-  },
   argTypes: {
     isOpen: {
       control: 'boolean',
-      description: 'Открыто ли модальное окно',
-    },
-    skillTitle: {
-      control: 'text',
-      description: 'Название навыка',
-    },
-    skillCategory: {
-      control: 'text',
-      description: 'Категория навыка',
-    },
-    skillDescription: {
-      control: 'text',
-      description: 'Описание навыка',
+      description: 'Открыт ли модальный окон',
     },
     onClose: {
-      action: 'closed',
-      description: 'Обработчик закрытия модалки',
+      action: 'onClose',
+      description: 'Обработчик закрытия модального окна',
     },
     onConfirm: {
-      action: 'confirmed',
-      description: 'Обработчик подтверждения',
+      action: 'onConfirm',
+      description: 'Обработчик подтверждения (кнопка "Готово")',
     },
     onEdit: {
-      action: 'edited',
-      description: 'Обработчик редактирования',
+      action: 'onEdit',
+      description: 'Обработчик перехода в режим редактирования',
+    },
+    skill: {
+      description: 'Объект навыка, передаваемый в SkillDescription',
     },
   },
 };
 
 export default meta;
+
 type Story = StoryObj<typeof RegistrationStep3Modal>;
 
-// Компонент-обертка с кнопкой открытия (как в ваших сторибуках)
-const ModalWithButtonDemo = () => {
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <div
-      style={{
-        padding: '40px',
-        backgroundColor: '#f5f5f5',
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: '20px',
-      }}
-    >
-      <button
-        onClick={() => setIsOpen(true)}
-        style={{
-          padding: '12px 24px',
-          backgroundColor: '#007AFF',
-          color: 'white',
-          border: 'none',
-          borderRadius: '8px',
-          cursor: 'pointer',
-          fontSize: '16px',
-          fontWeight: 500,
-        }}
-      >
-        Открыть модалку регистрации (шаг 3)
-      </button>
-
-      <div
-        style={{
-          maxWidth: '800px',
-          padding: '30px',
-          backgroundColor: 'white',
-          borderRadius: '12px',
-          border: '1px solid #e0e0e0',
-          boxShadow: '0 2px 12px rgba(0,0,0,0.1)',
-        }}
-      >
-        <h3 style={{ marginTop: 0 }}>Контент основной страницы</h3>
-        <p>
-          Это демонстрация основного контента страницы. Когда вы нажмете кнопку выше, модальное окно
-          откроется поверх этого контента через React Portal.
-        </p>
-      </div>
-
-      <RegistrationStep3Modal
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        onConfirm={() => {
-          console.log('Регистрация подтверждена');
-          setIsOpen(false);
-        }}
-        onEdit={() => {
-          console.log('Переход к редактированию');
-          setIsOpen(false);
-        }}
-        skillTitle='Игра на барабанах'
-        skillCategory='Творчество и искусство / Музыка и звук'
-        skillDescription='Привет! Я играю на барабанах уже больше 10 лет — от репетиций в гараже до выступлений на сцене с живыми группами. Научу основам техники (и как не отбить себе пальцы), играть любимые ритмы и разбирать песни, импровизировать и звучать уверенно даже без партитуры'
-      />
-    </div>
-  );
-};
-
-// Основная история с кнопкой
-export const WithOpenButton: Story = {
-  render: () => <ModalWithButtonDemo />,
-  name: 'С кнопкой открытия',
-};
-
-// Открытая модалка
-export const Default: Story = {
+// Базовая история: модальное окно открыто
+export const Open: Story = {
   args: {
     isOpen: true,
-    skillTitle: 'Игра на барабанах',
-    skillCategory: 'Творчество и искусство / Музыка и звук',
-    skillDescription:
-      'Привет! Я играю на барабанах уже больше 10 лет — от репетиций в гараже до выступлений на сцене с живыми группами. Научу основам техники (и как не отбить себе пальцы), играть любимые ритмы и разбирать песни, импровизировать и звучать уверенно даже без партитуры',
+    onClose: () => console.log('Modal closed'),
+    onConfirm: () => console.log('Confirmed'),
+    onEdit: () => console.log('Edit clicked'),
+    skill: mockSkill,
   },
-  name: 'Открытая модалка',
 };
 
-// Пример с другим навыком
-export const ProgrammingSkill: Story = {
-  args: {
-    isOpen: true,
-    skillTitle: 'Веб-разработка на React',
-    skillCategory: 'Технологии / Программирование',
-    skillDescription:
-      'Full-stack разработчик с 8-летним опытом. Научу создавать современные веб-приложения на React, работать с API, использовать TypeScript и лучшие практики разработки.',
-  },
-  name: 'Навык программирования',
-};
-
-// Закрытая модалка
+// История: окно закрыто (ничего не отображается)
 export const Closed: Story = {
   args: {
     isOpen: false,
-    skillTitle: 'Игра на барабанах',
-    skillCategory: 'Творчество и искусство / Музыка и звук',
-    skillDescription: 'Привет! Я играю на барабанах уже больше 10 лет...',
+    onClose: () => console.log('Modal closed'),
+    onConfirm: () => console.log('Confirmed'),
+    onEdit: () => console.log('Edit clicked'),
+    skill: mockSkill,
   },
-  name: 'Закрытая модалка',
+};
+
+// История: с длинным описанием навыка (проверка переполнения и скролла)
+export const WithLongDescription: Story = {
+  args: {
+    isOpen: true,
+    onClose: () => console.log('Modal closed'),
+    onConfirm: () => console.log('Confirmed'),
+    onEdit: () => console.log('Edit clicked'),
+    skill: {
+      ...mockSkill,
+      description:
+        'Lorem ipsum dolor sit amet, consectetur adipiscing elit. ' +
+        'Suspendisse potenti. Vivamus euismod, nisl a efficitur tincidunt, ' +
+        'nunc nisl aliquam nunc, nec ultricies nunc nisl eget nunc. ' +
+        'Donec euismod, nisl a efficitur tincidunt, nunc nisl aliquam nunc, ' +
+        'nec ultricies nunc nisl eget nunc. Sed do eiusmod tempor incididunt ' +
+        'ut labore et dolore magna aliqua. Ut enim ad minim veniam.',
+    },
+  },
+};
+
+// История: без изображений (проверка отображения без слайдера)
+export const WithoutImages: Story = {
+  args: {
+    isOpen: true,
+    onClose: () => console.log('Modal closed'),
+    onConfirm: () => console.log('Confirmed'),
+    onEdit: () => console.log('Edit clicked'),
+    skill: {
+      ...mockSkill,
+      images: [], // Нет изображений
+    },
+  },
 };
