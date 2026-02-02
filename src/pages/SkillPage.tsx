@@ -88,7 +88,11 @@ const SkillPage: React.FC = () => {
   };
 
   const handleMoreDetailsClick = (skillId: number) => {
-    if (!authUser || !ownerData) return;
+    if (!authUser || !ownerData) {
+      navigate('/login');
+      return;
+    }
+
     if (authUser.id === ownerData.id) return;
 
     dispatch(
