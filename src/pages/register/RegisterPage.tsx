@@ -20,22 +20,18 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
-  // Состояние для управления модальным окном
   const [isModalOpen, setIsModalOpen] = useState(false);
-  // Состояние для хранения данных регистрации
   const [registrationData, setRegistrationData] = useState<RegistrationData | null>(null);
 
-  // Получаем ошибку из Redux
   const error = useAppSelector((state) => state.users.error);
-
 
   const handleLogoClick = onLogoClick || (() => navigate('/'));
   const handleClose = onClose || (() => navigate('/'));
 
-
   const handleRegistrationSubmit = (data: RegistrationData) => {
-    // Сохраняем данные регистрации в состояние
     setRegistrationData(data);
+
+    const customSkillId = Date.now();
 
     const newUserPayload = {
       profile: {
@@ -53,7 +49,7 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
         about: data.description || '',
         greeting: '',
         skillCanTeach: {
-          id: data.categoryId,
+          id: customSkillId,
           subcategoryId: data.subcategoryId || 0,
           name: data.skillName || '',
           description: data.description || '',
@@ -73,17 +69,12 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
 
     dispatch(addUser(newUserPayload));
 
-    if (!error) {
-      console.log('Регистрация успешна:', data);
-      // Открываем модальное окно
-      setIsModalOpen(true);
-    }
+    setIsModalOpen(true);
   };
 
-  // Обработчики для модального окна
   const handleModalClose = () => {
     setIsModalOpen(false);
-    navigate('/'); // Переход на главный экран
+    navigate('/');
   };
 
   const handleModalConfirm = async () => {
@@ -105,22 +96,23 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
     }
 
     try {
-      const result = await dispatch(loginThunk({
-        email,
-        password,
-        redirectTo: '/'
-      })).unwrap();
+      const result = await dispatch(
+        loginThunk({
+          email,
+          password,
+          redirectTo: '/',
+        })
+      ).unwrap();
 
       navigate(result.redirectTo);
-    } catch (error) {
-      console.error('Ошибка авторизации:', error);
+    } catch (e) {
+      console.error('Ошибка авторизации:', e);
       navigate('/login');
     }
   };
 
   const handleModalEdit = () => {
     setIsModalOpen(false);
-    // Логика редактирования (например, возврат к форме)
   };
 
   useEffect(() => {
@@ -129,20 +121,15 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
     }
   }, [error, dispatch]);
 
-  // Формируем skill на основе skillCanTeach из newUserPayload
-  // (только если registrationData заполнено)
   const skill: SkillType = {
     id: 0,
     userId: 0,
     name: registrationData?.skillName ?? '',
     description: registrationData?.description ?? '',
     images: registrationData?.imagesBase64 ? [registrationData.imagesBase64] : [],
-    category: registrationData?.categoryId != null
-      ? String(registrationData.categoryId)
-      : '',  
-    subcategory: registrationData?.subcategoryId != null
-      ? String(registrationData.subcategoryId)
-      : '',  
+    category: registrationData?.categoryId != null ? String(registrationData.categoryId) : '',
+    subcategory:
+      registrationData?.subcategoryId != null ? String(registrationData.subcategoryId) : '',
   };
 
   return (
@@ -154,11 +141,9 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
           onSubmit={handleRegistrationSubmit}
         />
       </div>
-      {error && (
-        <div className={styles.errorMessage}>
-          Ошибка: {error}
-        </div>
-      )}
+
+      {error && <div className={styles.errorMessage}>Ошибка: {error}</div>}
+
       <RegistrationStep3Modal
         isOpen={isModalOpen}
         onClose={handleModalClose}

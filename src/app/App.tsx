@@ -1,13 +1,17 @@
 import { Provider } from 'react-redux';
 import { useEffect, useRef } from 'react';
+
 import AppRouter from './AppRouter';
 import store, { useAppDispatch, useAppSelector } from './providers/store';
+
 import { fetchCategories } from '../entities/category/model';
-import { getUsersThunk } from '../entities/user/model';
-import { hydrateAuthFromStorage } from '../features/auth';
 import { fetchSubcategories } from '../entities/subcategory/model';
 import { fetchSkills } from '../entities/skills/model';
 import { fetchCities } from '../entities/city/model';
+
+import { getUsersThunk } from '../entities/user/model';
+import { hydrateAuthFromStorage } from '../features/auth';
+
 import { hydrateRequests } from '../features/requests';
 import { hydrateNotifications } from '../features/notifications';
 
@@ -18,31 +22,32 @@ const AppContent = () => {
   const usersCount = useAppSelector((s) => s.users.users.length);
 
   useEffect(() => {
-    // 1. Сначала загружаем аутентификацию
     dispatch(hydrateAuthFromStorage());
 
-    // 2. Затем загружаем остальные данные, но только один раз
     if (didInit.current) return;
     didInit.current = true;
-    if (usersCount > 0) return;
 
-    Promise.all([
-      dispatch(fetchSkills()).unwrap(),
-      dispatch(fetchCategories()).unwrap(),
-      dispatch(fetchSubcategories()).unwrap(),
-      dispatch(fetchCities()).unwrap(),
-    ])
-      .then(() => dispatch(getUsersThunk()).unwrap())
-      .then(() => {
-        dispatch(hydrateAuthFromStorage());
-
-        // ВАЖНО: подтягиваем заявки и уведомления из localStorage
+    const init = async () => {
+      try {
         dispatch(hydrateRequests());
         dispatch(hydrateNotifications());
-      })
-      .catch((e) => {
+
+        await dispatch(fetchSkills()).unwrap();
+        await dispatch(fetchCategories()).unwrap();
+        await dispatch(fetchSubcategories()).unwrap();
+        await dispatch(fetchCities()).unwrap();
+
+        if (usersCount === 0) {
+          await dispatch(getUsersThunk()).unwrap();
+        }
+
+        dispatch(hydrateAuthFromStorage());
+      } catch (e) {
         console.error('Ошибка инициализации приложения', e);
-      });
+      }
+    };
+
+    void init();
   }, [dispatch, usersCount]);
 
   return <AppRouter />;

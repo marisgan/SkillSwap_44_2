@@ -9,11 +9,6 @@ import { selectCurrentUser } from '../../entities/user/model/selectors';
 
 type Mode = 'all' | 'likes' | 'popular' | 'created' | 'recommended';
 
-// то, что формируется в MainPage: User + поля для карточки
-// type CardUser = User & {
-//   isLiked?: boolean;
-//   likesCount?: number;
-// };
 type CardUser = Omit<User, 'skillCanTeach' | 'subcategoriesWantToLearn'> & {
   skillCanTeach: Skill;
   subcategoriesWantToLearn: {
@@ -45,22 +40,22 @@ export default function UsersList({
   const config = {
     all: {
       actionLabel: 'Сначала новые',
-      limit: 3, // 3 карточки
+      limit: 3,
       showButton: true,
     },
     likes: {
       actionLabel: undefined,
-      limit: 4, // 3 карточки
+      limit: 4,
       showButton: false,
     },
     popular: {
       actionLabel: 'Смотреть все',
-      limit: 3, // 3 карточки
+      limit: 3,
       showButton: true,
     },
     created: {
       actionLabel: 'Смотреть все',
-      limit: 3, // 3 карточки
+      limit: 3,
       showButton: true,
     },
     recommended: {
@@ -71,13 +66,11 @@ export default function UsersList({
   } as const;
 
   const { actionLabel, limit } = config[mode];
-  // Состояние для текущей позиции карусели
+
   const [currentPosition, setCurrentPosition] = useState(0);
 
-  // режим "Подходящие предложения" — отключаем лимиты/карусель/кнопку
   const isMatchSection = title.trim().toLowerCase() === 'подходящие предложения';
 
-  // если список/режим поменялись — сбрасываем карусель
   useEffect(() => {
     const timer = setTimeout(() => {
       setCurrentPosition(0);
@@ -86,18 +79,15 @@ export default function UsersList({
     return () => clearTimeout(timer);
   }, [mode, users.length]);
 
-  // карусель работает только в 'likes' и НЕ в match-секции
   const isCarouselMode = mode === 'likes' && !isMatchSection;
 
   const isRecommendedMode = mode === 'recommended';
 
   const getVisibleUsers = () => {
-    // в match-секции показываем всех, без лимита
     if (isMatchSection) return users;
 
     if (isRecommendedMode) return users;
 
-    // обычные режимы
     if (!isCarouselMode || users.length <= limit) {
       return users.slice(0, limit);
     }
@@ -112,7 +102,6 @@ export default function UsersList({
 
   const visibleUsers = getVisibleUsers();
 
-  // Функции навигации
   const handleNext = () => {
     if (isCarouselMode && users.length > limit) {
       setCurrentPosition((prev) => (prev + 1) % users.length);
@@ -125,7 +114,6 @@ export default function UsersList({
     }
   };
 
-  // Проверяем, нужно ли показывать кнопки навигации
   const shouldShowNavigation = isCarouselMode && users.length > limit;
   const isFirstCardActive = currentPosition === 0;
   const isLastCardActive =
@@ -133,12 +121,10 @@ export default function UsersList({
 
   const handleActionClick = () => {
     console.log(`Action click: ${mode}`);
-    // сюда позже можно повесить навигацию или сортировку
   };
 
   const isSortMode = mode === 'all';
 
-  // ✅ в match-секции кнопку не показываем
   const showActionButton =
     !isMatchSection &&
     (mode === 'likes' || mode === 'created' || mode === 'all' || mode === 'popular');
@@ -185,7 +171,7 @@ export default function UsersList({
               variant='compact'
               isLiked={authUser?.likedUserIds?.includes(user.id) ?? false}
               likesCount={user.likesCount ?? user.liked}
-              onDetailClick={() => handleCardClick(user.skillCanTeach.id)}
+              onDetailClick={() => handleCardClick(user.id)}
               onLikeClick={() => handleLikeClick(user.id)}
             />
 
