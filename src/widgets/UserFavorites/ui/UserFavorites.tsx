@@ -1,5 +1,4 @@
 import React from 'react';
-// import { CardSkill } from '../../CardSkill/CardSkill';
 import UsersList from '../../UsersList';
 import type { User } from '../../../api/types';
 import { Button } from '../../../shared/ui/button';
@@ -8,9 +7,10 @@ import styles from './UserFavorites.module.scss';
 interface UserFavoritesProps {
   users: User[];
   onRemove: (id: number) => void;
+  onUserClick: (id: number) => void;
 }
 
-const UserFavorites: React.FC<UserFavoritesProps> = ({ users, onRemove }) => {
+const UserFavorites: React.FC<UserFavoritesProps> = ({ users, onRemove, onUserClick }) => {
   if (users.length === 0) {
     return (
       <div
@@ -39,7 +39,13 @@ const UserFavorites: React.FC<UserFavoritesProps> = ({ users, onRemove }) => {
   return (
     <div className={styles.favorites}>
       <div className={styles.favoritesListContainer}>
-        <UsersList title='Избранное' mode='recommended' users={users} onLikeClick={onRemove} />
+        <UsersList
+          title='Избранное'
+          mode='recommended'
+          users={users}
+          onLikeClick={onRemove}
+          onUserClick={onUserClick}
+        />
       </div>
     </div>
   );
