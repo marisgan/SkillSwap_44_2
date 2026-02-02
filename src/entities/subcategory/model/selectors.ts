@@ -1,15 +1,19 @@
+import { createSelector } from '@reduxjs/toolkit';
 import type { RootState } from '../../../app/providers/store';
 import type { Subcategory } from '../../../api/types';
 
+// Просто возвращаем массив subcategories из state
 export const selectSubcategories = (state: RootState): Subcategory[] =>
   state.subcategory.subcategories;
 
-export const selectSubcategoryById =
-  (id: number) =>
-  (state: RootState): Subcategory | undefined =>
-    state.subcategory.subcategories.find((item) => item.id === id);
+// Находим подкатегорию по id (мемоизация)
+export const selectSubcategoryById = (id: number) =>
+  createSelector([selectSubcategories], (subcategories: Subcategory[]) =>
+    subcategories.find((item: Subcategory) => item.id === id)
+  );
 
-export const selectSubcategoryIdsByCategoryId =
-  (id: number) =>
-  (state: RootState): number[] =>
-    state.subcategory.subcategories.filter((item) => item.categoryId === id).map((item) => item.id);
+// Получаем массив id подкатегорий по categoryId (мемоизация)
+export const selectSubcategoryIdsByCategoryId = (categoryId: number) =>
+  createSelector([selectSubcategories], (subcategories: Subcategory[]) =>
+    subcategories.filter((item: Subcategory) => item.categoryId === categoryId).map((item: Subcategory) => item.id)
+  );

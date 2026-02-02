@@ -19,6 +19,7 @@ export interface SkillPageUIProps {
   isOwner: boolean;
   error: boolean;
 
+  onLikeSimilarUser?: (userId: number) => void;
   onLikeClick: (skillId: number) => void;
   onShareClick: (skillId: number) => void;
   onMoreDetailsClick: (skillId: number) => void;
@@ -36,6 +37,7 @@ export const SkillPageUI: React.FC<SkillPageUIProps> = ({
   isOwner,
   error,
 
+  onLikeSimilarUser,
   onLikeClick,
   onShareClick,
   onMoreDetailsClick,
@@ -77,7 +79,7 @@ export const SkillPageUI: React.FC<SkillPageUIProps> = ({
                 images: skillOwner.images,
               }}
               isLiked={isLiked}
-              onLike={onLikeClick}
+              onLike={isOwner ? () => {} : onLikeClick}
               onShare={onShareClick}
               onMoreDetails={onMoreDetailsClick}
               onMoreOptions={onMoreOptionsClick}
@@ -108,6 +110,7 @@ export const SkillPageUI: React.FC<SkillPageUIProps> = ({
               })),
             }))}
             onUserClick={onUserClick}
+            onLikeClick={onLikeSimilarUser}
           />
         </div>
       </main>
