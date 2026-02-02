@@ -38,23 +38,9 @@ const UserFavorites: React.FC<UserFavoritesProps> = ({ users, onRemove }) => {
 
   return (
     <div className={styles.favorites}>
-      <UsersList
-        title='Избранное'
-        mode='recommended'
-        users={users}
-        onLikeClick={onRemove}
-        //onUserClick={handleUserClick}
-      />
-      {/* {users.map((user) => (
-        <CardSkill
-          key={user.id}
-          user={user}
-          isLiked={true}
-          onLikeClick={() => onRemove(user.id)}
-          variant='compact'
-          onDetailClick={() => {}}
-        />
-      ))} */}
+      <div className={styles.favoritesListContainer}>
+        <UsersList title='Избранное' mode='recommended' users={users} onLikeClick={onRemove} />
+      </div>
     </div>
   );
 };

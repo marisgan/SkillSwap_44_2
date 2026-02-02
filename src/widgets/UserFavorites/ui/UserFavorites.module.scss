@@ -1,13 +1,14 @@
-// .favorites {
-//   display: grid;
-//   grid-template-columns: repeat(3, 1fr);
-//   gap: 1.5rem;
-//   width: 100%;
-// }
-
 .favorites {
+  flex: 1;
+  display: flex;
+  overflow: hidden; 
+}
+
+.favoritesListContainer {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  width: 100%;
+  overflow-y: auto;
+  padding-bottom: 3.75rem;
 }
