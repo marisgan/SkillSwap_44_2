@@ -8,7 +8,8 @@ import styles from './RegisterPage.module.css';
 import { addUser, clearUsersError } from '../../entities/user/model';
 import type { City, Skill, Subcategory } from '../../api/types';
 import { RegistrationStep3Modal } from '../modals/RegistrationStep3Modal';
-import { loginThunk } from '../../features/auth/authSlice'; 
+import { loginThunk } from '../../features/auth/authSlice';
+import type { SkillType } from '../../widgets/SkillDescription/SkillDescription';
 
 export interface RegisterPageProps {
   onLogoClick?: () => void;
@@ -27,8 +28,10 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
   // Получаем ошибку из Redux
   const error = useAppSelector((state) => state.users.error);
 
+
   const handleLogoClick = onLogoClick || (() => navigate('/'));
   const handleClose = onClose || (() => navigate('/'));
+
 
   const handleRegistrationSubmit = (data: RegistrationData) => {
     // Сохраняем данные регистрации в состояние
@@ -116,10 +119,8 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
   };
 
   const handleModalEdit = () => {
-    // Здесь можно реализовать логику редактирования
     setIsModalOpen(false);
-    // Например, вернуться к форме регистрации
-    // navigate('/register');
+    // Логика редактирования (например, возврат к форме)
   };
 
   useEffect(() => {
@@ -127,6 +128,22 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
       dispatch(clearUsersError());
     }
   }, [error, dispatch]);
+
+  // Формируем skill на основе skillCanTeach из newUserPayload
+  // (только если registrationData заполнено)
+  const skill: SkillType = {
+    id: 0,
+    userId: 0,
+    name: registrationData?.skillName ?? '',
+    description: registrationData?.description ?? '',
+    images: registrationData?.imagesBase64 ? [registrationData.imagesBase64] : [],
+    category: registrationData?.categoryId != null
+      ? String(registrationData.categoryId)
+      : '',  
+    subcategory: registrationData?.subcategoryId != null
+      ? String(registrationData.subcategoryId)
+      : '',  
+  };
 
   return (
     <div className={styles.registerPage}>
@@ -147,9 +164,7 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
         onClose={handleModalClose}
         onConfirm={handleModalConfirm}
         onEdit={handleModalEdit}
-        skillTitle={registrationData?.skillName || ''}
-        skillCategory={registrationData?.categoryId ? registrationData.categoryId.toString() : ''}
-        skillDescription={registrationData?.description || ''}
+        skill={skill}
       />
     </div>
   );
