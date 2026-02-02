@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { TextInput } from '../textinput/TextInput';
 import { Datepicker } from '../datepicker';
 import { Button } from '../button';
@@ -8,24 +8,12 @@ import Avatar from '../avatar/Avatar';
 import avatarSrc from '../../assets/Icon+Add.png';
 import { Multiselect } from '../multiselect';
 
-/**
- * Интерфейс для элемента навыка (объединяет категорию и подкатегорию)
- * Используется для хранения выбранных пользователем навыков
- */
 export interface SkillSelection {
   name: string;
   categoryId: number;
   subcategoryId: number;
 }
 
-/**
- * Основной интерфейс пропсов компонента регистрации
- * @property data - основные данные пользователя (имя, дата рождения и т.д.)
- * @property errors - объект с сообщениями об ошибках (например, для поля "хочу научиться")
- * @property onChange - функция для обновления данных (вызывается при изменении любого поля)
- * @property onBack - обработчик кнопки "Назад" (опционально)
- * @property onNext - обработчик кнопки "Далее" (опционально)
- */
 export interface CardTwoStepRegistrationProps {
   data: {
     name?: string;
@@ -49,10 +37,6 @@ export interface CardTwoStepRegistrationProps {
   onNext?: () => void;
 }
 
-/**
- * Компонент двухэтапной формы регистрации
- * Отрисовка полей ввода (имя, дата, пол, город) и выбора навыков
- */
 const CardTwoStepRegistration: React.FC<CardTwoStepRegistrationProps> = ({
   data,
   errors,
@@ -61,41 +45,75 @@ const CardTwoStepRegistration: React.FC<CardTwoStepRegistrationProps> = ({
   onBack,
   onNext,
 }) => {
-  // Состояние: выбранные категории навыков (хранятся как — id категорий)
-  // Инициализируется из переданных данных (data.wantToLearn)
+  const [localErrors, setLocalErrors] = useState<{
+    name?: string;
+    birthDate?: string;
+    gender?: string;
+    city?: string;
+    wantToLearn?: string;
+  }>({});
+
   const [selectedCategories, setSelectedCategories] = useState<number[]>(() => {
     const categories = (data.wantToLearn || []).map((skill) => skill.categoryId);
     return Array.from(new Set(categories));
   });
 
   const [selectedSubcategories, setSelectedSubcategories] = useState<number[]>(() => {
-    // Если нет выбранных категорий — начальное состояние подкатегорий пустое
-    if (selectedCategories.length === 0) {
-      return [];
-    }
-
-    // Иначе берём подкатегории только из выбранных категорий
+    if (selectedCategories.length === 0) return [];
     const validSubcategories = (data.wantToLearn || [])
       .filter((skill) => selectedCategories.includes(skill.categoryId))
       .map((skill) => skill.subcategoryId);
-
     return Array.from(new Set(validSubcategories));
   });
 
-  /**
-   * Обработчик изменения имени
-   * Вызывает onChange с обновлённым полем name
-   * @param value - новое значение поля ввода
-   */
-  const handleNameChange = (value: string) => {
-    onChange({ ...data, name: value });
+  // Валидация полей
+  const validateField = (field: string, value: any): string | undefined => {
+    switch (field) {
+      case 'name':
+        return value?.trim() ? undefined : 'Имя обязательно';
+      case 'birthDate':
+        return value ? undefined : 'Дата рождения обязательна';
+      case 'gender':
+        return value ? undefined : 'Пол обязателен';
+      case 'city':
+        return value?.trim() ? undefined : 'Город обязателен';
+      case 'wantToLearn':
+        return (value || []).length > 0 ? undefined : 'Выберите хотя бы один навык';
+      default:
+        return undefined;
+    }
   };
 
-  /**
-   * Обработчик изменения даты рождения
-   * Форматирует дату в ISO-строку (YYYY-MM-DD) перед сохранением
-   * @param date - объект Date или null
-   */
+  // Обновляем локальные ошибки при изменении данных
+  useEffect(() => {
+    const newLocalErrors: { [k: string]: string | undefined } = {};
+    
+    ['name', 'birthDate', 'gender', 'city', 'wantToLearn'].forEach((field) => {
+      const error = validateField(field, data[field as keyof typeof data]);
+      if (error) newLocalErrors[field] = error;
+    });
+
+    setLocalErrors(newLocalErrors);
+  }, [data.name, data.birthDate, data.gender, data.city, data.wantToLearn]);
+
+
+  // Финальные ошибки (приоритет: props.errors → localErrors)
+  const finalErrors = {
+    name: errors?.name ?? localErrors.name,
+    birthDate: errors?.birthDate ?? localErrors.birthDate,
+    gender: errors?.gender ?? localErrors.gender,
+    city: errors?.city ?? localErrors.city,
+    wantToLearn: errors?.wantToLearn ?? localErrors.wantToLearn,
+  };
+
+  // Можно ли перейти дальше?
+  const canProceed = !Object.values(finalErrors).some(error => error);
+
+  const handleNameChange = (value: string) => {
+    onChange({ ...data, name: value });
+    if (onBlur) onBlur('name');
+  };
+
   const handleBirthDateChange = (date: Date | null) => {
     if (date) {
       const formattedDate = date.toISOString().split('T')[0];
@@ -103,107 +121,58 @@ const CardTwoStepRegistration: React.FC<CardTwoStepRegistrationProps> = ({
     } else {
       onChange({ ...data, birthDate: undefined });
     }
+    if (onBlur) onBlur('birthDate');
   };
 
-  /**
-   * Текущее значение даты рождения для Datepicker
-   * Преобразует строку из data.birthDate в объект Date
-   */
   const birthDateValue = data.birthDate ? new Date(data.birthDate + 'T00:00:00') : null;
 
-  /**
-   * Обработчик изменения пола
-   * Обновляет поле gender в данных
-   * @param value - выбранное значение из Dropdown
-   */
   const handleGenderChange = (value: string) => {
     onChange({ ...data, gender: value });
+    if (onBlur) onBlur('gender');
   };
 
-  /**
-   * Обработчик изменения города
-   * Обновляет поле city в данных
-   * @param value - выбранное значение из Dropdown
-   */
   const handleCityChange = (value: string, id: number) => {
     onChange({
       ...data,
       city: value,
       idCity: id,
     });
+    if (onBlur) onBlur('city');
   };
 
-  /**
-   * Обработчик изменения выбранных категорий навыков
-   * 1. Обновляет состояние selectedCategories
-   * 2. Фильтрует навыки: оставляет только те, чьи категории выбраны
-   * 3. Передаёт обновлённый список wantToLearn через onChange
-   * @param selectedCatValues - массив выбранных id категорий (в виде строк)
-   */
   const handleCategoryChange = (ids: number[]) => {
     setSelectedCategories(ids);
-
-    // При смене категорий обнуляем подкатегории
     setSelectedSubcategories([]);
-
-    // Фильтруем навыки: оставляем только из выбранных категорий
     const filteredSkills = (data.wantToLearn || []).filter((skill) =>
       ids.includes(skill.categoryId)
     );
-
     onChange({ ...data, wantToLearn: filteredSkills });
   };
 
-  /**
-   * Обработчик изменения выбранных подкатегорий навыков
-   * 1. Принимает массив строковых ключей формата "categoryId:subcategoryId" (например, "1:101")
-   * 2. Фильтрует навыки из data.wantToLearn по выбранным ключам
-   * 3. При наличии categoryId дополнительно проверяет соответствие категории
-   * 4. Передаёт отфильтрованный список навыков в onChange для обновления состояния формы
-   *
-   *   представляющих выбранные пользователем подкатегории навыков
-   *   (если указан, учитываются только навыки из этой категории)
-   * @param value
-   */
-
   const handleSubcategoryChange = (subcategoryIds: number[]) => {
     setSelectedSubcategories(subcategoryIds);
-
-    // Если нет выбранных категорий — не создаём навыки
     if (selectedCategories.length === 0) {
       onChange({ ...data, wantToLearn: [] });
       return;
     }
-
-    // Для каждой выбранной подкатегории находим её категорию
-    const newSkills: SkillSelection[] = subcategoryIds.map((subcatId) => {
-      // Находим категорию, к которой принадлежит подкатегория
-      // (в данном контексте считаем, что все подкатегории относятся к одной категории)
-      const categoryId = selectedCategories[0]; // берём первую выбранную категорию
-      return {
-        name: '', // имя навыка пока пустое
-        categoryId,
-        subcategoryId: subcatId,
-      };
-    });
-
+    const newSkills: SkillSelection[] = subcategoryIds.map((subcatId) => ({
+      name: '',
+      categoryId: selectedCategories[0],
+      subcategoryId: subcatId,
+    }));
     onChange({ ...data, wantToLearn: newSkills });
   };
 
-  /**
-   * Рендеринг компонента
-   * Возвращает форму регистрации с полями:
-   * - аватар
-   * - имя
-   * - дата рождения + пол (в одной строке)
-   * - город
-   * - выбор навыков (категории + подкатегории)
-   * - сообщение об ошибке (если есть)
-   * - кнопки навигации ("Назад" / "Далее")
-   */
+  const handleNextClick = () => {
+    // Повторная валидация перед переходом
+    const hasErrors = Object.values(finalErrors).some(error => error);
+    if (!hasErrors && onNext) {
+      onNext();
+    }
+  };
+
   return (
     <div className={styles.registrationForm}>
-      {/* Блок с аватаром пользователя */}
       <div className={styles.avatarWrapper}>
         <Avatar
           src={data.avatarBase64 ?? avatarSrc}
@@ -214,7 +183,6 @@ const CardTwoStepRegistration: React.FC<CardTwoStepRegistrationProps> = ({
         />
       </div>
 
-      {/* Поле ввода имени пользователя */}
       <div className={styles.inputGroup}>
         <TextInput
           type='text'
@@ -223,13 +191,11 @@ const CardTwoStepRegistration: React.FC<CardTwoStepRegistrationProps> = ({
           value={data.name || ''}
           onChange={handleNameChange}
           onBlur={() => onBlur?.('name')}
-          error={errors?.name}
+          error={finalErrors.name}
         />
       </div>
 
-      {/* Строка с двумя полями: дата рождения и пол */}
       <div className={styles.fieldsRow}>
-        {/* Поле выбора даты рождения */}
         <div className={styles.inputGroup}>
           <Datepicker
             onChange={handleBirthDateChange}
@@ -237,10 +203,9 @@ const CardTwoStepRegistration: React.FC<CardTwoStepRegistrationProps> = ({
             placeholder='дд.мм.гггг'
             label='Дата рождения'
             value={birthDateValue}
-            error={errors?.birthDate}
+            error={finalErrors.birthDate}
           />
         </div>
-        {/* Поле выбора пола */}
         <div className={styles.inputGroup}>
           <Dropdown
             label='Пол'
@@ -248,13 +213,12 @@ const CardTwoStepRegistration: React.FC<CardTwoStepRegistrationProps> = ({
             onChange={handleGenderChange}
             onBlur={() => onBlur?.('gender')}
             placeholder='Не указан'
-            error={errors?.gender}
+            error={finalErrors.gender}
             optionsFromJSON='gender'
           />
         </div>
       </div>
 
-      {/* Поле выбора города проживания */}
       <div className={styles.inputGroup}>
         <Dropdown
           label='Город'
@@ -262,14 +226,12 @@ const CardTwoStepRegistration: React.FC<CardTwoStepRegistrationProps> = ({
           value={data.city || ''}
           onChange={(value) => handleCityChange(value, 0)}
           onBlur={() => onBlur?.('city')}
-          error={errors?.city}
+          error={finalErrors.city}
           optionsFromJSON='city'
         />
       </div>
 
-      {/* Секция выбора навыков (категории и подкатегории) */}
       <div className={styles.skillsSection}>
-        {/* Выбор категорий навыков */}
         <Multiselect
           label='Категория навыка'
           placeholder='Выберите категорию'
@@ -278,43 +240,44 @@ const CardTwoStepRegistration: React.FC<CardTwoStepRegistrationProps> = ({
           categoriesUrl='/db/category.json'
         />
 
-        {/* Выбор подкатегорий навыков (зависит от выбранных категорий) */}
         <Multiselect
           label='Подкатегория навыка'
           placeholder={
-            selectedCategories.length > 0 ? 'Выберите подкатегорию' : 'Сначала выберите категорию'
+            selectedCategories.length > 0
+              ? 'Выберите подкатегорию'
+              : 'Сначала выберите категорию'
           }
           selectedIds={selectedSubcategories}
           onSelectionChange={handleSubcategoryChange}
           subcategoriesUrl='/db/subcategories.json'
-          categoryId={selectedCategories.length > 0 ? selectedCategories[0] : undefined}
+          categoryId={
+            selectedCategories.length > 0 ? selectedCategories[0] : undefined
+          }
           disabled={selectedCategories.length === 0}
         />
       </div>
 
-      {/* Вывод сообщения об ошибке для поля "хочу научиться" */}
-      {errors?.wantToLearn && <span className={styles.errorMessage}>{errors.wantToLearn}</span>}
+      {finalErrors.wantToLearn && (
+        <span className={styles.errorMessage}>{finalErrors.wantToLearn}</span>
+      )}
 
-      {/* Контейнер с кнопками навигации */}
       {(onBack || onNext) && (
         <div className={styles.buttonContainer}>
-          {/* Кнопка "Назад" — всегда отображается, но variant зависит от onBack */}
           <Button
             variant={'secondary'}
             children='Назад'
             size='content'
-            onClick={onBack} // будет undefined, если onBack не передан
-            disabled={!onBack} // блокирует кнопку, если обработчика нет
+            onClick={onBack}
+            disabled={!onBack}
             className={styles.backButton}
           />
 
-          {/* Кнопка "Далее" — аналогично */}
           <Button
             variant={'primary'}
             children='Продолжить'
             size='content'
-            onClick={onNext}
-            disabled={!onNext}
+            onClick={handleNextClick}
+            disabled={!canProceed || !onNext}
             className={styles.nextButton}
           />
         </div>
