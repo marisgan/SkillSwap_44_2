@@ -3,6 +3,7 @@ import type { Config } from '@jest/types';
 const config: Config.InitialOptions = {
   preset: 'ts-jest',
   testEnvironment: 'jsdom',
+  
   transform: {
     '^.+\\.tsx?$': [
       'ts-jest',
@@ -11,7 +12,9 @@ const config: Config.InitialOptions = {
       },
     ],
   },
-  // ...
+  
+  
+  verbose: true,
 };
 
 export default config;
