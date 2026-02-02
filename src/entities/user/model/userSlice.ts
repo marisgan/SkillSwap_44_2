@@ -239,11 +239,12 @@ export const userSlice = createSlice({
     },
 
     // лайки + счетчик liked у targetUser
+    // В toggleLike замените весь редьюсер на:
     toggleLike: (state, action: PayloadAction<ToggleLikePayload>) => {
       const { currentUserId, targetUserId } = action.payload;
 
-      // запрет лайкать самого себя:
-      // if (currentUserId === targetUserId) return;
+      // 🔹 запрет лайкать себя
+      if (currentUserId === targetUserId) return;
 
       const currentUser = state.users.find((u) => u.id === currentUserId);
       const targetUser = state.users.find((u) => u.id === targetUserId);
@@ -253,16 +254,10 @@ export const userSlice = createSlice({
       const hasLike = currentUser.likedUserIds?.includes(targetUserId);
 
       if (hasLike) {
-        // убираем лайк
         currentUser.likedUserIds = currentUser.likedUserIds?.filter((id) => id !== targetUserId);
-
-        // уменьшаем счётчик лайков, но не ниже 0
         targetUser.liked = Math.max(0, (targetUser.liked ?? 0) - 1);
       } else {
-        // добавляем лайк
-        if (!currentUser.likedUserIds) {
-          currentUser.likedUserIds = [];
-        }
+        currentUser.likedUserIds = currentUser.likedUserIds ?? [];
         currentUser.likedUserIds.push(targetUserId);
         targetUser.liked = (targetUser.liked ?? 0) + 1;
       }
@@ -271,6 +266,8 @@ export const userSlice = createSlice({
         state.currentUser = { ...currentUser };
         localStorage.setItem('currentUser', JSON.stringify(state.currentUser));
       }
+
+      setStoredUsers(state.users);
     },
 
     // сбросить ошибку
@@ -289,14 +286,13 @@ export const userSlice = createSlice({
 
         const loaded = action.payload;
 
+        // Сохраняем пользователей с email, но без password
         state.users = loaded.map((u) => {
-          const { email, password, ...user } = u;
-          void email;
-          void password;
-          return user;
+          const { password, ...safeUser } = u;
+          return safeUser; // Email остается!
         });
 
-        // 2) credentialsByEmail: строим из загруженных данных
+        // Остальной код без изменений...
         state.credentialsByEmail = {};
         for (const u of loaded) {
           if (u.email) {
@@ -308,7 +304,6 @@ export const userSlice = createSlice({
           }
         }
 
-        // 3) nextUserId
         const maxId = state.users.reduce((max, u) => Math.max(max, u.id), 0);
         state.nextUserId = maxId + 1;
       })
