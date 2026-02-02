@@ -27,34 +27,31 @@ const initialState: AuthState = {
   authChecked: false,
 };
 
-// payload формы логина
 export type LoginPayload = {
   email: string;
   password: string;
-  /** куда редиректить после успешного входа (например, url из location.state.from) */
+
   redirectTo?: string;
 };
 
-// что вернём при успешном логине
 type LoginResult = {
   token: string;
   userId: number;
   redirectTo: string;
 };
 
-// LOGIN THUNK: проверяем email+password через credentialsByEmail в usersSlice
 export const loginThunk = createAsyncThunk<
   LoginResult,
   LoginPayload,
   { state: RootState; rejectValue: string }
 >('auth/login', async ({ email, password, redirectTo }, { getState, rejectWithValue }) => {
-  const creds = getState().users.credentialsByEmail[email];
+  const normalizedEmail = email.trim().toLowerCase();
+  const creds = getState().users.credentialsByEmail[normalizedEmail];
 
   if (!creds || creds.password !== password) {
     return rejectWithValue('Неверный email или пароль');
   }
 
-  // создаем mock-JWT токен (по ТЗ)
   const token = 'token123';
 
   localStorage.setItem(AUTH_TOKEN_KEY, token);

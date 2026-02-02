@@ -4,43 +4,33 @@ import { SkillPageUI } from './SkillPage/SkillPageUI';
 import type { User, Skill } from '../api/types';
 import { useAppDispatch, useAppSelector } from '../app/providers/store';
 
-import { selectSkillById, fetchSkillById } from '../entities/skills/model/skillsSlice';
 import { selectAllUsers, toggleLike } from '../entities/user/model';
 import { selectCurrentUser } from '../entities/user/model/selectors';
+
 import {
   selectSubcategoryById,
   selectSubcategoryIdsByCategoryId,
 } from '../entities/subcategory/model/selectors';
-
 import { fetchSubcategories } from '../entities/subcategory/model/subcategorySlice';
+
 import { createRequestAndNotify, selectHasPendingRequest } from '../features/requests';
 
 export interface UserWithSkill extends Omit<User, 'skillCanTeach' | 'subcategoriesWantToLearn'> {
   skillCanTeach: Skill;
   location: { id: number; name: string };
-  subcategoriesWantToLearn?: {
-    id: number;
-    name: string;
-  }[];
+  subcategoriesWantToLearn?: { id: number; name: string }[];
 }
 
 const SkillPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const userIdFromRoute = Number(id);
+
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
   const authUser = useAppSelector(selectCurrentUser);
+  const allUsers = useAppSelector(selectAllUsers) as unknown as UserWithSkill[];
 
-  // Подгружаем навык
-  const skillData = useAppSelector(selectSkillById(Number(id)));
-
-  useEffect(() => {
-    if (!skillData && id) {
-      dispatch(fetchSkillById(Number(id)));
-    }
-  }, [dispatch, id, skillData]);
-
-  // Подгружаем все подкатегории
   const subcategoryState = useAppSelector((state) => state.subcategory);
   useEffect(() => {
     if (!subcategoryState.subcategories.length) {
@@ -48,28 +38,28 @@ const SkillPage: React.FC = () => {
     }
   }, [dispatch, subcategoryState.subcategories.length]);
 
-  // Инфо по текущей подкатегории
-  const subcategoryInfo = useAppSelector(selectSubcategoryById(skillData?.subcategoryId ?? -1));
+  const ownerData = useMemo<UserWithSkill | null>(() => {
+    if (!Number.isFinite(userIdFromRoute)) return null;
+    return allUsers.find((u) => u.id === userIdFromRoute) ?? null;
+  }, [allUsers, userIdFromRoute]);
 
-  // Массив id подкатегорий категории
-  const categoryInfo = useAppSelector(
+  const ownerSkill = ownerData?.skillCanTeach ?? null;
+
+  const subcategoryInfo = useAppSelector(selectSubcategoryById(ownerSkill?.subcategoryId ?? -1));
+
+  const categorySubcategoryIds = useAppSelector(
     selectSubcategoryIdsByCategoryId(subcategoryInfo?.categoryId ?? -1)
   );
 
-  const allUsers = useAppSelector(selectAllUsers) as unknown as UserWithSkill[];
+  const similarUsersData = useMemo(() => {
+    if (!ownerData || !ownerSkill) return [];
 
-  // Похожие пользователи
-  const similarUsersData = allUsers.filter((user) => {
-    const skillId = user.skillCanTeach?.id;
-    return skillId !== undefined && categoryInfo.includes(skillId) && skillId !== skillData?.id;
-  });
-
-  // Владелец навыка
-  const ownerData = useMemo<UserWithSkill | undefined>(() => {
-    if (!skillData || !allUsers) return undefined;
-
-    return allUsers.find((user) => user.skillCanTeach?.id === skillData.id);
-  }, [allUsers, skillData]);
+    return allUsers.filter((u) => {
+      if (u.id === ownerData.id) return false;
+      const subId = u.skillCanTeach?.subcategoryId;
+      return typeof subId === 'number' && categorySubcategoryIds.includes(subId);
+    });
+  }, [allUsers, categorySubcategoryIds, ownerData, ownerSkill]);
 
   const isLiked = authUser?.likedUserIds?.includes(ownerData?.id ?? -1) ?? false;
 
@@ -114,8 +104,8 @@ const SkillPage: React.FC = () => {
     console.log('Доп опции:', skillId);
   };
 
-  const handleUserClick = (userId: number) => {
-    navigate(`/skill/${userId}`);
+  const handleUserClick = (targetUserId: number) => {
+    navigate(`/skill/${targetUserId}`);
   };
 
   const handleLikeSimilarUser = (targetUserId: number) => {
@@ -128,16 +118,19 @@ const SkillPage: React.FC = () => {
     );
   };
 
+  const isLoading = !ownerData || subcategoryState.isLoading;
+  const error = !ownerData;
+
   return (
     <SkillPageUI
-      skill={ownerData?.skillCanTeach ?? null}
-      skillOwner={ownerData ?? null}
+      skill={ownerSkill}
+      skillOwner={ownerData}
       similarUsers={similarUsersData}
-      isLoading={!ownerData || subcategoryState.isLoading}
+      isLoading={isLoading}
       isLiked={isLiked}
       requestSent={requestSent}
       isOwner={isOwner}
-      error={!ownerData}
+      error={error}
       onLikeClick={handleLikeClick}
       onLikeSimilarUser={handleLikeSimilarUser}
       onShareClick={handleShareClick}

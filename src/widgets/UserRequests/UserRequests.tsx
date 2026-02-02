@@ -58,12 +58,20 @@ const UserRequests = () => {
   }, [baseList, status]);
 
   const getUserName = (id: number) => users.find((u) => u.id === id)?.name ?? `User#${id}`;
-  const getSkillName = (skillId: number) =>
-    skills.find((s) => s.id === skillId)?.name ?? `Skill#${skillId}`;
+  const getSkillName = (skillId: number) => {
+    const fromUsers = users.find((u) => u.skillCanTeach?.id === skillId)?.skillCanTeach?.name;
 
-  const onAccept = (id: string) => dispatch(updateRequestStatusAndNotify({ id, status: 'accepted' }));
-  const onReject = (id: string) => dispatch(updateRequestStatusAndNotify({ id, status: 'rejected' }));
-  const onStart = (id: string) => dispatch(updateRequestStatusAndNotify({ id, status: 'inProgress' }));
+    if (fromUsers) return fromUsers;
+
+    return skills.find((s) => s.id === skillId)?.name ?? `Skill#${skillId}`;
+  };
+
+  const onAccept = (id: string) =>
+    dispatch(updateRequestStatusAndNotify({ id, status: 'accepted' }));
+  const onReject = (id: string) =>
+    dispatch(updateRequestStatusAndNotify({ id, status: 'rejected' }));
+  const onStart = (id: string) =>
+    dispatch(updateRequestStatusAndNotify({ id, status: 'inProgress' }));
   const onDone = (id: string) => dispatch(updateRequestStatusAndNotify({ id, status: 'done' }));
   const onCancelOutbox = (id: string) => dispatch(deleteRequestAndNotify({ id }));
 

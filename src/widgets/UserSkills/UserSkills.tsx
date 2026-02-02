@@ -10,7 +10,6 @@ import type { Skill, Category, Subcategory } from '../../api/types';
 import { useCategoryTag } from '../../shared/lib/hooks/useCategoryTag';
 import { Tag } from '../../shared/ui/tag';
 
-// Тип данных для формы редактирования навыка
 export interface SkillFormData {
   skillName?: string;
   category?: Category | null;
@@ -27,7 +26,6 @@ const UserSkills = () => {
   const [errors, setErrors] = useState<{ canTeach?: string }>({});
   const getTagType = useCategoryTag();
 
-  // Берём текущего пользователя
   const currentUserId = useSelector((state: RootState) => state.auth.currentUserId);
   const currentUser = useSelector((state: RootState) =>
     state.users.users.find((u) => u.id === currentUserId)
@@ -51,7 +49,6 @@ const UserSkills = () => {
   const hasSkill = !!currentUser.skillCanTeach;
   const currentSkill = currentUser.skillCanTeach;
 
-  // Подготавливаем данные для формы
   const initialFormData: SkillFormData =
     hasSkill && currentSkill
       ? {
@@ -63,9 +60,7 @@ const UserSkills = () => {
         }
       : {};
 
-  // Обработчик сохранения изменений
   const handleSaveSkill = (formData: SkillFormData) => {
-    // Валидация
     if (!formData.skillName?.trim()) {
       setErrors({ canTeach: 'Название навыка обязательно' });
       return;
@@ -75,7 +70,6 @@ const UserSkills = () => {
       return;
     }
 
-    // Создаем объект навыка
     const skillData: Skill = {
       id: currentSkill?.id || Date.now(),
       name: formData.skillName,
@@ -85,7 +79,6 @@ const UserSkills = () => {
       subcategory: formData.subcategory || undefined,
     };
 
-    // Обновляем пользователя
     dispatch(
       updateUser({
         id: currentUser.id,
@@ -100,7 +93,6 @@ const UserSkills = () => {
     setIsEditing(false);
   };
 
-  // Обработчик удаления навыка
   const handleDeleteSkill = () => {
     if (!hasSkill) return;
 
@@ -114,7 +106,6 @@ const UserSkills = () => {
     }
   };
 
-  // Если у пользователя нет навыка и он не в режиме редактирования
   if (!hasSkill && !isEditing) {
     return (
       <div className={styles.container}>
@@ -134,7 +125,6 @@ const UserSkills = () => {
     );
   }
 
-  // Режим редактирования/создания
   if (isEditing) {
     return (
       <div className={styles.container}>
@@ -158,7 +148,6 @@ const UserSkills = () => {
     );
   }
 
-  // Режим просмотра
   return (
     <div className={styles.container}>
       <header className={styles.header}>
