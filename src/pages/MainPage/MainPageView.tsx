@@ -98,7 +98,7 @@ export const MainPageView: React.FC<MainPageViewProps> = ({
               <div className={styles.usersList}>
                 <UsersList
                   title='Популярное'
-                  mode='likes'
+                  mode='popular'
                   users={popularUsers}
                   onLikeClick={onLikeClick}
                   onUserClick={handleUserClick}
