@@ -11,8 +11,9 @@ import {
   selectSubcategoryById,
   selectSubcategoryIdsByCategoryId,
 } from '../entities/subcategory/model/selectors';
+
 import { fetchSubcategories } from '../entities/subcategory/model/subcategorySlice';
-import { createRequest, selectHasPendingRequest } from '../features/requests';
+import { createRequestAndNotify, selectHasPendingRequest } from '../features/requests';
 
 export interface UserWithSkill extends Omit<User, 'skillCanTeach' | 'subcategoriesWantToLearn'> {
   skillCanTeach: Skill;
@@ -101,7 +102,7 @@ const SkillPage: React.FC = () => {
     if (authUser.id === ownerData.id) return;
 
     dispatch(
-      createRequest({
+      createRequestAndNotify({
         skillId,
         fromUserId: authUser.id,
         toUserId: ownerData.id,

@@ -31,6 +31,8 @@
     'wdth' 100;
   outline: none;
   resize: none;
+  background-color: var(--color-input);
+  color: var(--color-text);
 
   &::placeholder {
     color: var(--color-caption);

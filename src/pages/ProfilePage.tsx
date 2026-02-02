@@ -23,7 +23,7 @@ const ProfilePage = () => {
 
   const headerOnLogout = useCallback(() => {
     dispatch(logout());
-    navigate('/login');
+    navigate('/');
   }, [dispatch, navigate]);
 
   const fetchData = useCallback(async () => {

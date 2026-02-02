@@ -7,9 +7,10 @@ export interface RequestsState {
   requests: ExchangeRequest[];
 }
 
-const nowIso = () => new Date().toISOString();
+export const nowIso = () => new Date().toISOString();
 
-const generateId = (): string => `${Date.now()}_${Math.random().toString(16).slice(2)}`;
+export const generateRequestId = (): string =>
+  `${Date.now()}_${Math.random().toString(16).slice(2)}`;
 
 const initialState: RequestsState = {
   requests: loadRequestsFromStorage(),
@@ -19,6 +20,9 @@ type CreateRequestPayload = {
   skillId: number;
   fromUserId: number;
   toUserId: number;
+  id?: string;
+  createdAt?: string;
+  updatedAt?: string;
 };
 
 type UpdateStatusPayload = {
@@ -46,15 +50,15 @@ export const requestsSlice = createSlice({
       );
       if (alreadyPending) return;
 
-      const ts = nowIso();
+      const ts = action.payload.createdAt ?? nowIso();
       const req: ExchangeRequest = {
-        id: generateId(),
+        id: action.payload.id ?? generateRequestId(),
         skillId,
         fromUserId,
         toUserId,
         status: 'pending',
         createdAt: ts,
-        updatedAt: ts,
+        updatedAt: action.payload.updatedAt ?? ts,
       };
 
       state.requests.unshift(req);

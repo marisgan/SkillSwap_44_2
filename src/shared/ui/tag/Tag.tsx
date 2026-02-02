@@ -11,9 +11,11 @@ export interface TagProps {
 
 const Tag: React.FC<TagProps> = ({ type, children, className = '' }) => {
   return (
-    <span className={`${styles.tag} ${styles[`type-${type}`]} ${className}`} data-type={type}>
-      {children}
-    </span>
+    <div className={`${styles.tag} ${styles[`type-${type}`]} ${className}`} data-type={type}>
+      <span>
+        {children}
+      </span>
+    </div>
   );
 };
 

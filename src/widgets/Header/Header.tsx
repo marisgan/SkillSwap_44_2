@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Logo } from '../../shared/ui/logo';
 import { NavMenu } from '../../shared/ui/nav-menu';
 import { Search } from '../../shared/ui/search';
@@ -11,6 +11,9 @@ import avatarPlaceholder from '/src/shared/assets/user-circle.png';
 import { useAppDispatch, useAppSelector } from '../../app/providers/store';
 import { logout } from '../../features/auth';
 import { selectCurrentUser } from '../../entities/user/model/selectors';
+import { selectCurrentUserId } from '../../features/auth/selectors';
+import { selectUnreadCountByUser } from '../../features/notifications';
+import NotificationsPopup from '../NotificationsPopup/NotificationsPopup';
 import { useState, useEffect } from 'react';
 
 export interface HeaderProps {
@@ -40,15 +43,32 @@ const Header: React.FC<HeaderProps> = ({
   const avatarSrc = isAuth && user?.avatarUrl ? user.avatarUrl : avatarPlaceholder;
   const userName = user?.name ?? 'Профиль';
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
+
+  const [isNotifOpen, setIsNotifOpen] = React.useState(false);
+  const [anchorRect, setAnchorRect] = React.useState<DOMRect | undefined>(undefined);
+
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+
+  const currentUserId = useAppSelector(selectCurrentUserId);
+  const unreadCount = useAppSelector(
+    currentUserId ? selectUnreadCountByUser(currentUserId) : () => 0
+  );
 
   const handleLogout = () => {
     dispatch(logout());
+    navigate('/');
     setIsMenuOpen(false);
+    setIsNotifOpen(false);
   };
 
-  const toggleMenu = () => {
-    setIsMenuOpen((prev) => !prev);
+  const toggleMenu = () => setIsMenuOpen((prev) => !prev);
+
+  const toggleNotifications = () => {
+    const rect = document.getElementById('profileWrapper')?.getBoundingClientRect();
+    setAnchorRect(rect);
+    setIsNotifOpen((prev) => !prev);
+    setIsMenuOpen(false);
   };
 
   const getInitialTheme = (): 'light' | 'dark' => {
@@ -130,14 +150,26 @@ const Header: React.FC<HeaderProps> = ({
                 >
                   <Icon name={theme === 'light' ? 'moon' : 'sun'} className={styles.icon} />
                 </button>
-                <Icon name='notification' className={styles.icon} />
+                <button
+                  type='button'
+                  className={styles.iconButton}
+                  aria-label='Уведомления'
+                  onClick={toggleNotifications}
+                >
+                  <span className={styles.notificationWrapper}>
+                    <Icon name='notification' className={styles.icon} />
+                    {unreadCount > 0 && <span className={styles.notificationDot} />}
+                  </span>
+                </button>
                 <Icon name='like' className={styles.icon} />
               </div>
+
               <div
                 onClick={toggleMenu}
                 className={styles.profileWrapper}
                 aria-expanded={isMenuOpen}
                 aria-haspopup='true'
+                id='profileWrapper'
               >
                 <span className={styles.profileText}>{`${userName}`}</span>
                 <Avatar
@@ -163,6 +195,12 @@ const Header: React.FC<HeaderProps> = ({
                   </div>
                 )}
               </div>
+
+              <NotificationsPopup
+                isOpen={isNotifOpen}
+                onClose={() => setIsNotifOpen(false)}
+                anchorRect={anchorRect}
+              />
             </>
           )}
         </div>
