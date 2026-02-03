@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { SkillPageUI } from './SkillPage/SkillPageUI';
 import type { User, Skill } from '../api/types';
@@ -14,6 +14,7 @@ import {
 import { fetchSubcategories } from '../entities/subcategory/model/subcategorySlice';
 
 import { createRequestAndNotify, selectHasPendingRequest } from '../features/requests';
+import { SuccessModal } from './modals/SuccessModal/SuccessModal';
 
 export interface UserWithSkill extends Omit<User, 'skillCanTeach' | 'subcategoriesWantToLearn'> {
   skillCanTeach: Skill;
@@ -27,6 +28,8 @@ const SkillPage: React.FC = () => {
 
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+
+  const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
 
   const authUser = useAppSelector(selectCurrentUser);
   const allUsers = useAppSelector(selectAllUsers) as unknown as UserWithSkill[];
@@ -93,8 +96,15 @@ const SkillPage: React.FC = () => {
       return;
     }
 
-    if (authUser.id === ownerData.id) return;
+    if (authUser.id === ownerData.id) {
+      console.log('Нельзя отправить запрос самому себе');
+      return;
+    }
 
+    // Показываем модальное окно успешного создания предложения
+    setIsSuccessModalOpen(true);
+
+    // Отправляем запрос на обмен
     dispatch(
       createRequestAndNotify({
         skillId,
@@ -122,26 +132,45 @@ const SkillPage: React.FC = () => {
     );
   };
 
+  // Обработчик закрытия модального окна успеха
+  const handleSuccessModalClose = () => {
+    setIsSuccessModalOpen(false);
+  };
+
+  // Обработчик нажатия кнопки "Готово" в модальном окне
+  const handleSuccessModalConfirm = () => {
+    setIsSuccessModalOpen(false);
+  };
+
   const isLoading = !ownerData || subcategoryState.isLoading;
   const error = !ownerData;
 
   return (
-    <SkillPageUI
-      skill={ownerSkill}
-      skillOwner={ownerData}
-      similarUsers={similarUsersData}
-      isLoading={isLoading}
-      isLiked={isLiked}
-      requestSent={requestSent}
-      isOwner={isOwner}
-      error={error}
-      onLikeClick={handleLikeClick}
-      onLikeSimilarUser={handleLikeSimilarUser}
-      onShareClick={handleShareClick}
-      onMoreDetailsClick={handleMoreDetailsClick}
-      onMoreOptionsClick={handleMoreOptionsClick}
-      onUserClick={handleUserClick}
-    />
+    <>
+      <SkillPageUI
+        skill={ownerSkill}
+        skillOwner={ownerData}
+        similarUsers={similarUsersData}
+        isLoading={isLoading}
+        isLiked={isLiked}
+        requestSent={requestSent}
+        isOwner={isOwner}
+        error={error}
+        onLikeClick={handleLikeClick}
+        onLikeSimilarUser={handleLikeSimilarUser}
+        onShareClick={handleShareClick}
+        onMoreDetailsClick={handleMoreDetailsClick}
+        onMoreOptionsClick={handleMoreOptionsClick}
+        onUserClick={handleUserClick}
+      />
+
+      {/* Модальное окно успешного создания предложения */}
+      <SuccessModal
+        isOpen={isSuccessModalOpen}
+        onClose={handleSuccessModalClose}
+        onConfirm={handleSuccessModalConfirm}
+      />
+    </>
   );
 };
 
