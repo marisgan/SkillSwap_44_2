@@ -185,6 +185,7 @@ export const userSlice = createSlice({
         id,
         ...(safeProfile as Omit<User, 'id' | 'liked' | 'likedUserIds'>),
         email: normalizedEmail,
+        createdAt: new Date().toISOString(),
         liked: 0,
         likedUserIds: [],
       };
