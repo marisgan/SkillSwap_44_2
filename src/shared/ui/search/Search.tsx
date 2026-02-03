@@ -7,6 +7,7 @@ export interface SearchProps {
   onChange: (value: string) => void;
   placeholder?: string;
   className?: string;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
 }
 
 const Search: React.FC<SearchProps> = ({
@@ -14,6 +15,7 @@ const Search: React.FC<SearchProps> = ({
   onChange,
   placeholder = 'Искать навык',
   className = '',
+  onKeyDown,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -32,6 +34,7 @@ const Search: React.FC<SearchProps> = ({
         type='text'
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onKeyDown={onKeyDown}
         placeholder={placeholder}
         className={styles.input}
       />

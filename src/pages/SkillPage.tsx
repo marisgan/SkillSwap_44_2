@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { SkillPageUI } from './SkillPage/SkillPageUI';
 import type { User, Skill } from '../api/types';
 import { useAppDispatch, useAppSelector } from '../app/providers/store';
+import { useGlobalSearch } from '../shared/lib/hooks/useGlobalSearch';
 
 import { selectAllUsers, toggleLike } from '../entities/user/model';
 import { selectCurrentUser } from '../entities/user/model/selectors';
@@ -25,6 +26,9 @@ export interface UserWithSkill extends Omit<User, 'skillCanTeach' | 'subcategori
 const SkillPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const userIdFromRoute = Number(id);
+
+  // Используем глобальный поиск
+  const { searchValue, handleSearchChange } = useGlobalSearch();
 
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
@@ -154,6 +158,8 @@ const SkillPage: React.FC = () => {
         isLoading={isLoading}
         isLiked={isLiked}
         requestSent={requestSent}
+        searchValue={searchValue}
+        onSearchChange={handleSearchChange}
         isOwner={isOwner}
         error={error}
         onLikeClick={handleLikeClick}

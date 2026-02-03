@@ -8,6 +8,7 @@ import { normalizeGender } from '../shared/helpers/normalizeGender';
 import type { User } from '../api/types';
 import { useFrozenIds } from '../shared/lib/hooks/useFrozenIds';
 import { useInfiniteScroll } from '../shared/lib/hooks/useInfiniteScroll';
+import { useGlobalSearch } from '../shared/lib/hooks/useGlobalSearch';
 
 type SkillType = 'all' | 'learn' | 'teach';
 type Gender = 'all' | 'male' | 'female';
@@ -31,12 +32,15 @@ const defaultFilters: FiltersValue = {
 const MainPage = () => {
   const dispatch = useAppDispatch();
   const PAGE_SIZE = 6; // количество карточек в порции загрузки
+
+  // Используем глобальный поиск
+  const { searchValue, handleSearchChange } = useGlobalSearch();
+
   // создаем ссылки, которые передадим в MainPageView для бесконечного скрола
   const containerRef = useRef<HTMLDivElement | null>(null);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   // UI state
-  const [searchValue, setSearchValue] = useState('');
   const [filters, setFilters] = useState<FiltersValue>(defaultFilters);
 
   // redux state
@@ -252,10 +256,6 @@ const MainPage = () => {
       return;
     }
     dispatch(toggleLike({ currentUserId, targetUserId }));
-  };
-
-  const handleSearchChange = (value: string) => {
-    setSearchValue(value);
   };
 
   return (
