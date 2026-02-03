@@ -4,6 +4,8 @@ import { TextInput } from '../textinput/TextInput';
 import styles from './CardFirstStepRegistration.module.css';
 import googleIcon from '../../assets/Google.png';
 import appleIcon from '../../assets/Apple.png';
+import { useSelector } from 'react-redux';
+import { selectAllUsers } from '../../../entities/user/model/selectors';
 
 export interface CardFirstStepRegistrationProps {
   /** Данные формы (email и пароль) */
@@ -44,11 +46,24 @@ export const CardFirstStepRegistration: React.FC<CardFirstStepRegistrationProps>
     password?: string;
   }>({});
 
+    // Получаем всех пользователей из стора
+  const allUsers = useSelector(selectAllUsers);
+
   // Валидация email
   const validateEmail = (email: string | undefined): string | undefined => {
     if (!email) return 'Email обязателен';
     if (!/^\S+@\S+\.\S+$/.test(email)) return 'Некорректный email';
-    return undefined;
+    
+    // Проверка на уникальность email
+    const normalizedEmail = email.trim().toLowerCase();
+    const existingUser = allUsers.find(
+      (user) => user.email?.trim().toLowerCase() === normalizedEmail
+    );
+    if (existingUser) {
+      return 'Пользователь с таким email уже существует';
+    }
+
+    return undefined;   
   };
 
   // Валидация пароля
