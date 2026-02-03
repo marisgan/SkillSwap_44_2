@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { TextInput } from '../textinput/TextInput';
 import { Datepicker } from '../datepicker';
 import { Button } from '../button';
@@ -84,26 +84,13 @@ const CardTwoStepRegistration: React.FC<CardTwoStepRegistrationProps> = ({
     }
   };
 
-  // Обновляем локальные ошибки при изменении данных
-  useEffect(() => {
-    const newLocalErrors: { [k: string]: string | undefined } = {};
-    
-    ['name', 'birthDate', 'gender', 'city', 'wantToLearn'].forEach((field) => {
-      const error = validateField(field, data[field as keyof typeof data]);
-      if (error) newLocalErrors[field] = error;
-    });
-
-    setLocalErrors(newLocalErrors);
-  }, [data.name, data.birthDate, data.gender, data.city, data.wantToLearn]);
-
-
-  // Финальные ошибки (приоритет: props.errors → localErrors)
+  // Финальные ошибки (приоритет: localErrors → props.errors)
   const finalErrors = {
-    name: errors?.name ?? localErrors.name,
-    birthDate: errors?.birthDate ?? localErrors.birthDate,
-    gender: errors?.gender ?? localErrors.gender,
-    city: errors?.city ?? localErrors.city,
-    wantToLearn: errors?.wantToLearn ?? localErrors.wantToLearn,
+    name: localErrors.name ?? errors?.name,
+    birthDate: localErrors.birthDate ?? errors?.birthDate,
+    gender: localErrors.gender ?? errors?.gender,
+    city: localErrors.city ?? errors?.city,
+    wantToLearn: localErrors.wantToLearn ?? errors?.wantToLearn,
   };
 
   // Можно ли перейти дальше?
@@ -111,7 +98,11 @@ const CardTwoStepRegistration: React.FC<CardTwoStepRegistrationProps> = ({
 
   const handleNameChange = (value: string) => {
     onChange({ ...data, name: value });
-    if (onBlur) onBlur('name');
+
+    setLocalErrors(prev => ({
+      ...prev,
+      name: undefined
+    }));
   };
 
   const handleBirthDateChange = (date: Date | null) => {
@@ -121,14 +112,23 @@ const CardTwoStepRegistration: React.FC<CardTwoStepRegistrationProps> = ({
     } else {
       onChange({ ...data, birthDate: undefined });
     }
-    if (onBlur) onBlur('birthDate');
+    
+    setLocalErrors(prev => ({
+      ...prev,
+      birthDate: undefined
+    }));    
   };
 
   const birthDateValue = data.birthDate ? new Date(data.birthDate + 'T00:00:00') : null;
 
   const handleGenderChange = (value: string) => {
     onChange({ ...data, gender: value });
-    if (onBlur) onBlur('gender');
+
+    setLocalErrors(prev => ({
+      ...prev,
+      gender: undefined
+    }));    
+
   };
 
   const handleCityChange = (value: string, id: number) => {
@@ -137,7 +137,11 @@ const CardTwoStepRegistration: React.FC<CardTwoStepRegistrationProps> = ({
       city: value,
       idCity: id,
     });
-    if (onBlur) onBlur('city');
+
+    setLocalErrors(prev => ({
+      ...prev,
+      city: undefined
+    }));     
   };
 
   const handleCategoryChange = (ids: number[]) => {
@@ -147,6 +151,11 @@ const CardTwoStepRegistration: React.FC<CardTwoStepRegistrationProps> = ({
       ids.includes(skill.categoryId)
     );
     onChange({ ...data, wantToLearn: filteredSkills });
+
+    setLocalErrors(prev => ({
+      ...prev,
+      wantToLearn: undefined
+    }));
   };
 
   const handleSubcategoryChange = (subcategoryIds: number[]) => {
@@ -161,11 +170,34 @@ const CardTwoStepRegistration: React.FC<CardTwoStepRegistrationProps> = ({
       subcategoryId: subcatId,
     }));
     onChange({ ...data, wantToLearn: newSkills });
+
+    setLocalErrors(prev => ({
+      ...prev,
+      wantToLearn: undefined
+    }));
   };
 
   const handleNextClick = () => {
-    // Повторная валидация перед переходом
-    const hasErrors = Object.values(finalErrors).some(error => error);
+    // Полная валидация всех полей
+    const nameError = validateField('name', data.name);
+    const birthDateError = validateField('birthDate', data.birthDate);
+    const genderError = validateField('gender', data.gender);
+    const cityError = validateField('city', data.city);
+    const wantToLearnError = validateField('wantToLearn', data.wantToLearn);
+
+    // Обновляем локальные ошибки
+    setLocalErrors({
+      name: nameError,
+      birthDate: birthDateError,
+      gender: genderError,
+      city: cityError,
+      wantToLearn: wantToLearnError,
+    });
+
+    // Проверяем, есть ли ошибки
+    const hasErrors = !!(nameError || birthDateError || genderError || cityError || wantToLearnError);
+
+
     if (!hasErrors && onNext) {
       onNext();
     }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { TextInput } from '../textinput/TextInput';
 import { TextArea } from '../textarea';
 import { Dropdown } from '../dropdown';
@@ -18,7 +18,7 @@ export interface CardThreeStepRegistrationProps {
   errors?: {
     skillName?: string;
     categoryId?: string;
-    subcategoryId?: string; // Добавлено: ошибка для подкатегории
+    subcategoryId?: string; 
     description?: string;
     canTeach?: string;
   };
@@ -52,9 +52,7 @@ export const CardThreeStepRegistration: React.FC<CardThreeStepRegistrationProps>
   );
 
   // Валидация полей
-  const validateField = (field: string, value: any, required?: boolean): string | undefined => {
-    if (!required) return undefined;
-
+  const validateField = (field: string, value: any): string | undefined => {
     switch (field) {
       case 'skillName':
         return value?.trim() ? undefined : 'Название навыка обязательно';
@@ -69,43 +67,29 @@ export const CardThreeStepRegistration: React.FC<CardThreeStepRegistrationProps>
     }
   };
 
-  // Обновляем локальные ошибки при изменении данных
-  useEffect(() => {
-    const newLocalErrors: { [k: string]: string | undefined } = {};
-
-    // Поля, которые всегда обязательны
-    ['skillName', 'categoryId', 'description'].forEach((field) => {
-      const val = field === 'categoryId' ? data.categoryId : data[field as keyof typeof data];
-      const error = validateField(field, val, true);
-      if (error) newLocalErrors[field] = error;
-    });
-
-    // Подкатегория: проверяем, только если категория выбрана и подкатегории требуются
-    if (data.categoryId) {
-      // Здесь можно добавить логику: например, проверить, требует ли категория подкатегорий
-      // Для примера считаем, что подкатегория всегда требуется (можно изменить по условию)
-      const subcategoryError = validateField('subcategoryId', data.subcategoryId, true);
-      if (subcategoryError) {
-        newLocalErrors.subcategoryId = subcategoryError;
-      }
-    }
-
-    setLocalErrors(newLocalErrors);
-  }, [data.skillName, data.categoryId, data.subcategoryId, data.description]);
-
-
-  // Финальные ошибки (приоритет: props.errors → localErrors)
+  // Финальные ошибки (приоритет: localErrors)
   const finalErrors = {
-    skillName: errors?.skillName ?? localErrors.skillName,
-    categoryId: errors?.categoryId ?? localErrors.categoryId,
-    subcategoryId: errors?.subcategoryId ?? localErrors.subcategoryId,
-    description: errors?.description ?? localErrors.description,
+    skillName: localErrors.skillName ?? errors?.skillName,
+    categoryId: localErrors.categoryId ?? errors?.categoryId,
+    subcategoryId: localErrors.subcategoryId ?? errors?.subcategoryId,
+    description: localErrors.description ?? errors?.description,
     canTeach: errors?.canTeach,
   };
 
   // Можно ли перейти дальше?
   const canProceed = !Object.values(finalErrors).some(error => error);
 
+  const handleSkillNameChange = (value: string) => {
+    onChange({ ...data, skillName: value });
+    
+    setLocalErrors(prev => ({ ...prev, skillName: undefined }));
+  };
+
+  const handleDescriptionChange = (value: string) => {
+    onChange({ ...data, description: value });
+    
+    setLocalErrors(prev => ({ ...prev, description: undefined }));
+  };
 
   const handleCategoryChange = (ids: string) => {
     setSelectedCategories(ids);
@@ -115,14 +99,24 @@ export const CardThreeStepRegistration: React.FC<CardThreeStepRegistrationProps>
       categoryId,
       subcategoryId: undefined, // сбрасываем подкатегорию при смене категорий
     });
-    if (onBlur) onBlur('categoryId');
+    
+    setLocalErrors(prev => ({
+      ...prev,
+      categoryId: undefined,
+      subcategoryId: undefined
+    }));
   };
 
   const handleSubcategoryChange = (ids: string) => {
     setSelectedSubcategories(ids);
     const subcategoryId: number = Number(ids);
     onChange({ ...data, subcategoryId });
-    if (onBlur) onBlur('subcategoryId');
+    
+    setLocalErrors(prev => ({
+      ...prev,
+      categoryId: undefined,
+      subcategoryId: undefined
+    }));
   };
 
   const handleUploadChange = (file: File | null) => {
@@ -165,8 +159,21 @@ export const CardThreeStepRegistration: React.FC<CardThreeStepRegistrationProps>
   };
 
   const handleNextClick = () => {
-    // Повторная валидация перед переходом
-    const hasErrors = Object.values(finalErrors).some(error => error);
+    // валидация перед переходом
+    const skillNameError = validateField('skillName', data.skillName);
+    const categoryIdError = validateField('categoryId', data.categoryId);
+    const subcategoryIdError = validateField('subcategoryId', data.subcategoryId);
+    const descriptionError = validateField('description', data.description);
+
+    setLocalErrors({
+      skillName: skillNameError,
+      categoryId: categoryIdError,
+      subcategoryId: subcategoryIdError,
+      description: descriptionError,
+    });
+
+    const hasErrors = !!(skillNameError || categoryIdError || subcategoryIdError || descriptionError);
+
     if (!hasErrors && onNext) {
       onNext();
     }
@@ -178,7 +185,7 @@ export const CardThreeStepRegistration: React.FC<CardThreeStepRegistrationProps>
         <TextInput
           placeholder='Введите название вашего навыка'
           value={data.skillName || ''}
-          onChange={(val) => onChange({ skillName: val })}
+          onChange={handleSkillNameChange}
           onBlur={() => onBlur?.('skillName')}
           type='text'
           label='Название навыка'
@@ -206,7 +213,7 @@ export const CardThreeStepRegistration: React.FC<CardThreeStepRegistrationProps>
           value={selectedSubcategories || ''}
           onChange={handleSubcategoryChange}
           disabled={!selectedCategories}
-          error={finalErrors.subcategoryId} // Добавлено: отображение ошибки для подкатегории
+          error={finalErrors.subcategoryId} 
         />
       </div>
 
@@ -219,7 +226,7 @@ export const CardThreeStepRegistration: React.FC<CardThreeStepRegistrationProps>
           label='Описание'
           placeholder='Коротко опишите, чему можете научить'
           value={data.description || ''}
-          onChange={(val: string) => onChange({ description: val })}
+          onChange={handleDescriptionChange}
           onBlur={() => onBlur?.('description')}
           error={finalErrors.description}
         />
