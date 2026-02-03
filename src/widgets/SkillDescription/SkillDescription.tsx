@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { Button } from '../../shared/ui/button';
 import { Icon } from '../../shared/ui/icons';
 import ImageSlider from '../../shared/ui/ImageSlider/ImageSlider';
@@ -37,15 +37,15 @@ function SkillDescription({
 }: SkillDescriptionProps) {
   const imageUrls = useMemo(() => skill.images || [], [skill.images]);
 
-  const handleExchangeClick = () => {
+  const handleExchangeClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+
     // Нельзя предложить обмен самому себе
     if (isOwner) return;
 
     if (requestSent) return;
 
     onMoreDetails(skill.id);
-
-    alert('сделать модалку обмен совершен');
   };
 
   return (
@@ -95,6 +95,7 @@ function SkillDescription({
 
           <div className={styles.buttonContainer}>
             <Button
+              type='button'
               onClick={handleExchangeClick}
               disabled={requestSent && !isOwner}
               variant={requestSent ? 'secondary' : 'primary'}
