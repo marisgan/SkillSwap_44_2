@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Provider } from 'react-redux'; // Импортируем Provider
-import { configureStore } from '@reduxjs/toolkit'; // Для создания mock-store
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
 import UserFavorites from './UserFavorites';
 import type { User } from '../../../api/types';
 
-// Моковые данные для визуальной проверки
+// Моковые данные с правильным типом User
 const mockUsers: User[] = [
   {
     id: 1,
@@ -14,18 +14,18 @@ const mockUsers: User[] = [
     dateOfBirth: '1990-01-01',
     gender: 'male',
     location: { id: 1, name: 'Белгород' },
-    about: '',
-    age: '34 года',
-    liked: 42,
+    about: 'Опытный фронтенд разработчик',
     skillCanTeach: {
       id: 1,
       name: 'Создание веб-приложений на Vue.js 3',
-      description: '',
+      description: 'Научу создавать современные SPA приложения',
       subcategoryId: 1,
     },
     images: [],
     subcategoriesWantToLearn: [{ id: 1, name: 'Веб-разработка', categoryId: 1 }],
-    greeting: '',
+    greeting: 'Привет! Рад поделиться знаниями',
+    likedUserIds: [],
+    liked: 42,
   },
   {
     id: 2,
@@ -34,23 +34,22 @@ const mockUsers: User[] = [
     dateOfBirth: '1989-01-01',
     gender: 'female',
     location: { id: 2, name: 'Санкт-Петербург' },
-    about: '',
-    age: '35 лет',
-    liked: 0,
+    about: 'Преподаватель английского языка',
     skillCanTeach: {
       id: 2,
       name: 'Английский для IT-специалистов',
-      description: '',
+      description: 'Специализированный курс английского',
       subcategoryId: 2,
     },
     images: [],
     subcategoriesWantToLearn: [{ id: 3, name: 'Проектное управление', categoryId: 2 }],
-    greeting: '',
+    greeting: "Hello! Let's learn English together",
+    likedUserIds: [],
+    liked: 28,
   },
-  // ... остальные пользователи
 ];
 
-// Создаём mock-store (пустой, т. к. в стори не нужны реальные редукторы)
+// Создаём mock-store
 const mockStore = configureStore({
   reducer: {},
   preloadedState: {},
@@ -66,8 +65,6 @@ const meta: Meta<typeof UserFavorites> = {
   decorators: [
     (Story) => (
       <Provider store={mockStore}>
-        {' '}
-        {/* Обёртываем стори в Provider */}
         <Story />
       </Provider>
     ),
@@ -86,6 +83,10 @@ const InteractiveFavorites = () => {
     setUsers((prev) => prev.filter((u) => u.id !== id));
     setShowTooltip(true);
     setTimeout(() => setShowTooltip(false), 3000);
+  };
+
+  const handleUserClick = (id: number) => {
+    console.log('Переход к пользователю с ID:', id);
   };
 
   return (
@@ -111,7 +112,7 @@ const InteractiveFavorites = () => {
           Пользователь удален из Избранного
         </div>
       )}
-      <UserFavorites users={users} onRemove={handleRemove} />
+      <UserFavorites users={users} onRemove={handleRemove} onUserClick={handleUserClick} />
     </div>
   );
 };
@@ -124,5 +125,6 @@ export const Empty: Story = {
   args: {
     users: [],
     onRemove: () => {},
+    onUserClick: () => {},
   },
 };
