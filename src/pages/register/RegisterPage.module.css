@@ -11,7 +11,6 @@
 .content {
   background-color: #fff;
   /* Убраны: border-radius и box-shadow */
-  max-width: 1200px; /* Максимальная ширина контейнера */
   width: calc(100% - 40px); /* Занимает почти всю ширину с отступами */
   overflow: hidden;
 }
