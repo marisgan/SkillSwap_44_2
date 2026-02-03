@@ -10,6 +10,8 @@ import type { City, Skill, Subcategory } from '../../api/types';
 import { RegistrationStep3Modal } from '../modals/RegistrationStep3Modal';
 import { loginThunk } from '../../features/auth/authSlice';
 import type { SkillType } from '../../widgets/SkillDescription/SkillDescription';
+import { selectCategoryById } from '../../entities/category/model/selectors';
+import { selectSubcategoryById } from '../../entities/subcategory/model/selectors';
 
 export interface RegisterPageProps {
   onLogoClick?: () => void;
@@ -81,7 +83,7 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
     setIsModalOpen(false);
 
     if (!registrationData) {
-      console.error('Нет данных регистрации');
+      console.log('Нет данных регистрации');
       navigate('/');
       return;
     }
@@ -90,7 +92,7 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
     const password = registrationData.password;
 
     if (!email || !password) {
-      console.error('Недостаточно данных для авторизации');
+      console.log('Недостаточно данных для авторизации');
       navigate('/login');
       return;
     }
@@ -106,7 +108,7 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
 
       navigate(result.redirectTo);
     } catch (e) {
-      console.error('Ошибка авторизации:', e);
+      console.log('Ошибка авторизации:', e);
       navigate('/login');
     }
   };
@@ -121,15 +123,24 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
     }
   }, [error, dispatch]);
 
+  // Получаем имя категории по ID из registrationData
+  const category = useAppSelector(
+    selectCategoryById(registrationData?.categoryId ?? -1)
+  );
+  
+  // Получаем имя подкатегории по ID из registrationData
+  const subcategory = useAppSelector(
+    selectSubcategoryById(registrationData?.subcategoryId ?? -1)
+  );
+
   const skill: SkillType = {
     id: 0,
     userId: 0,
     name: registrationData?.skillName ?? '',
     description: registrationData?.description ?? '',
     images: registrationData?.imagesBase64 ? [registrationData.imagesBase64] : [],
-    category: registrationData?.categoryId != null ? String(registrationData.categoryId) : '',
-    subcategory:
-      registrationData?.subcategoryId != null ? String(registrationData.subcategoryId) : '',
+    category: category?.name ?? '',
+    subcategory: subcategory?.name ?? '',
   };
 
   return (

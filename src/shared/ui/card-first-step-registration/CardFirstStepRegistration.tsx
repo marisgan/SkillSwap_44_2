@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Button } from '../button';
 import { TextInput } from '../textinput/TextInput';
 import styles from './CardFirstStepRegistration.module.css';
@@ -61,35 +61,23 @@ export const CardFirstStepRegistration: React.FC<CardFirstStepRegistrationProps>
   };
 
   // Обработчик изменения email
-  const handleEmailChange = (value: string) => {
-    const emailError = validateEmail(value);
-    
+  const handleEmailChange = (value: string) => {    
     onChange({ ...data, email: value });
     
     setLocalErrors(prev => ({
       ...prev,
-      email: emailError
+      email: undefined
     }));
-
-    if (onBlur) {
-      onBlur('email');
-    }
   };
 
   // Обработчик изменения пароля
-  const handlePasswordChange = (value: string) => {
-    const passwordError = validatePassword(value);
-    
+  const handlePasswordChange = (value: string) => {   
     onChange({ ...data, password: value });
     
     setLocalErrors(prev => ({
       ...prev,
-      password: passwordError
+      password: undefined
     }));
-
-    if (onBlur) {
-      onBlur('password');
-    }
   };
 
   // Обработчик кнопки "Далее"
@@ -110,20 +98,10 @@ export const CardFirstStepRegistration: React.FC<CardFirstStepRegistrationProps>
     onNext();
   };
 
-  // Синхронизация локальных ошибок при изменении data (если родитель обновил извне)
-  useEffect(() => {
-    const emailError = validateEmail(data.email);
-    const passwordError = validatePassword(data.password);
-    setLocalErrors({
-      email: emailError,
-      password: passwordError
-    });
-  }, [data.email, data.password]);
-
-  // Определяем финальные ошибки: приоритет — локальные, но можно переопределить через props
+  // Определяем финальные ошибки: приоритет — локальные
   const finalErrors = {
-    email: errors?.email ?? localErrors.email,
-    password: errors?.password ?? localErrors.password
+    email: localErrors.email ?? errors?.email,
+    password: localErrors.password ?? errors?.password
   };
 
   return (
@@ -161,9 +139,7 @@ export const CardFirstStepRegistration: React.FC<CardFirstStepRegistrationProps>
           placeholder='Введите email'
           value={data.email || ''}
           onChange={handleEmailChange}
-          onBlur={() => {
-            const emailError = validateEmail(data.email);
-            setLocalErrors(prev => ({ ...prev, email: emailError }));
+          onBlur={() => {            
             if (onBlur) onBlur('email');
           }}
           error={finalErrors.email}
@@ -179,9 +155,7 @@ export const CardFirstStepRegistration: React.FC<CardFirstStepRegistrationProps>
           type='password'
           value={data.password || ''}
           onChange={handlePasswordChange}
-          onBlur={() => {
-            const passwordError = validatePassword(data.password);
-            setLocalErrors(prev => ({ ...prev, password: passwordError }));
+          onBlur={() => {            
             if (onBlur) onBlur('password');
           }}
           hint='Пароль должен содержать не менее 8 знаков, заглавную букву и спецсимвол'
