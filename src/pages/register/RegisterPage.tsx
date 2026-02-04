@@ -83,7 +83,6 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
     setIsModalOpen(false);
 
     if (!registrationData) {
-      console.log('Нет данных регистрации');
       navigate('/');
       return;
     }
@@ -92,7 +91,6 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
     const password = registrationData.password;
 
     if (!email || !password) {
-      console.log('Недостаточно данных для авторизации');
       navigate('/login');
       return;
     }
@@ -108,7 +106,6 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
 
       navigate(result.redirectTo);
     } catch (e) {
-      console.log('Ошибка авторизации:', e);
       navigate('/login');
     }
   };

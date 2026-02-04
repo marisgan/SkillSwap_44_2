@@ -119,9 +119,7 @@ export default function UsersList({
   const isLastCardActive =
     (currentPosition + limit) % users.length === 0 || currentPosition + limit >= users.length;
 
-  const handleActionClick = () => {
-    console.log(`Action click: ${mode}`);
-  };
+  const handleActionClick = () => {};
 
   const isSortMode = mode === 'all';
 

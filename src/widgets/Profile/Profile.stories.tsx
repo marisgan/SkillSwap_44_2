@@ -51,9 +51,9 @@ const mockRequestItems = [
       userId: 1001,
     },
     isLiked: false,
-    onLike: () => console.log('Liked'),
-    onShare: () => console.log('Shared'),
-    onMoreDetails: () => console.log('Details'),
+    onLike: () => {},
+    onShare: () => {},
+    onMoreDetails: () => {},
     isOwner: false,
     requestSent: true,
   },
@@ -100,10 +100,7 @@ const meta: Meta<typeof Profile> = {
                 element={
                   <UserFavorites
                     users={[]}
-                    onRemove={(id: number) => {
-                      // заглушка для обработчика
-                      console.log('Remove user:', id);
-                    }}
+                    onRemove={(id: number) => {}}
                   />
                 }
               />

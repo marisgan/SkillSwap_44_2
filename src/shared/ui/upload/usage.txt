@@ -1,11 +1,11 @@
 <Upload
   mode="image"
   accept="image/*"
-  onChange={(file) => console.log('Selected image:', file)}
+  onChange={(file) => {}}
 />
 
 <Upload
   mode="file"
   accept=".pdf,.docx"
-  onChange={(file) => console.log('Selected file:', file)}
+  onChange={(file) => {}}
 />

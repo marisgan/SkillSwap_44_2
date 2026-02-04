@@ -32,8 +32,8 @@ export const EmptyForm: Story = {
   args: {
     data: {},
     errors: {},
-    onChange: (data) => console.log('onChange:', data),
-    onNext: () => console.log('onNext clicked'),
+    onChange: () => {},
+    onNext: () => {},
   },
 };
 
@@ -42,8 +42,8 @@ export const WithEmail: Story = {
   args: {
     data: { email: 'test@example.com' },
     errors: {},
-    onChange: (data) => console.log('onChange:', data),
-    onNext: () => console.log('onNext clicked'),
+    onChange: () => {},
+    onNext: () => {},
   },
 };
 
@@ -52,8 +52,8 @@ export const EmailError: Story = {
   args: {
     data: { email: 'invalid-email' },
     errors: { email: 'Введите корректный email' },
-    onChange: (data) => console.log('onChange:', data),
-    onNext: () => console.log('onNext clicked'),
+    onChange: () => {},
+    onNext: () => {},
   },
 };
 
@@ -62,8 +62,8 @@ export const WithPassword: Story = {
   args: {
     data: { password: 'secret123' },
     errors: {},
-    onChange: (data) => console.log('onChange:', data),
-    onNext: () => console.log('onNext clicked'),
+    onChange: () => {},
+    onNext: () => {},
   },
 };
 
@@ -72,8 +72,8 @@ export const PasswordError: Story = {
   args: {
     data: { password: 'short' },
     errors: { password: 'Пароль слишком короткий' },
-    onChange: (data) => console.log('onChange:', data),
-    onNext: () => console.log('onNext clicked'),
+    onChange: () => {},
+    onNext: () => {},
   },
 };
 
@@ -82,8 +82,8 @@ export const ConfirmPasswordError: Story = {
   args: {
     data: { password: 'different' },
     errors: { confirmPassword: 'Пароли не совпадают' },
-    onChange: (data) => console.log('onChange:', data),
-    onNext: () => console.log('onNext clicked'),
+    onChange: () => {},
+    onNext: () => {},
   },
 };
 
@@ -96,7 +96,7 @@ export const FullValidationError: Story = {
       password: 'Слишком короткий пароль',
       confirmPassword: 'Пароли не совпадают',
     },
-    onChange: (data) => console.log('onChange:', data),
-    onNext: () => console.log('onNext clicked'),
+    onChange: () => {},
+    onNext: () => {},
   },
 };

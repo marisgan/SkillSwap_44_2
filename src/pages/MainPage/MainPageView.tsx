@@ -66,8 +66,6 @@ export const MainPageView: React.FC<MainPageViewProps> = ({
 }) => {
   const navigate = useNavigate();
   const handleUserClick = (userId: number) => {
-    console.log('Переход к пользователю:', userId);
-
     navigate(`/skill/${userId}`);
   };
   return (
@@ -124,9 +122,6 @@ export const MainPageView: React.FC<MainPageViewProps> = ({
                   onUserClick={handleUserClick}
                 />
               </div>
-              {/*<UsersList title='Точное совпадение' mode='likes' users={popularUsers} />*/}
-              {/*<UsersList title='Новые идеи' mode='likes' users={popularUsers} />*/}
-              {/*<UsersList title='Подходящие предложения' mode='likes' users={popularUsers} />*/}
             </>
           )}
           {/* sentinel для IntersectionObserver */}

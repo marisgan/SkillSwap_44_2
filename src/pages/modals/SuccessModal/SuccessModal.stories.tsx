@@ -49,8 +49,8 @@ export const Default: Story = {
     isOpen: true,
     avatarUrl: 'https://i.pravatar.cc/150?img=1',
     userName: 'Иван',
-    onClose: () => console.log('Модальное окно закрыто'),
-    onConfirm: () => console.log('Кнопка "Готово" нажата'),
+    onClose: () => {},
+    onConfirm: () => {},
   },
 };
 
@@ -60,7 +60,7 @@ export const WithoutAvatar: Story = {
     isOpen: true,
     avatarUrl: undefined,
     userName: 'Анна',
-    onClose: () => console.log('Модальное окно закрыто'),
-    onConfirm: () => console.log('Кнопка "Готово" нажата'),
+    onClose: () => {},
+    onConfirm: () => {},
   },
 };

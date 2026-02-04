@@ -52,9 +52,9 @@ type Story = StoryObj<typeof RegistrationStep3Modal>;
 export const Open: Story = {
   args: {
     isOpen: true,
-    onClose: () => console.log('Modal closed'),
-    onConfirm: () => console.log('Confirmed'),
-    onEdit: () => console.log('Edit clicked'),
+    onClose: () => {},
+    onConfirm: () => {},
+    onEdit: () => {},
     skill: mockSkill,
   },
 };
@@ -63,9 +63,9 @@ export const Open: Story = {
 export const Closed: Story = {
   args: {
     isOpen: false,
-    onClose: () => console.log('Modal closed'),
-    onConfirm: () => console.log('Confirmed'),
-    onEdit: () => console.log('Edit clicked'),
+    onClose: () => {},
+    onConfirm: () => {},
+    onEdit: () => {},
     skill: mockSkill,
   },
 };
@@ -74,9 +74,9 @@ export const Closed: Story = {
 export const WithLongDescription: Story = {
   args: {
     isOpen: true,
-    onClose: () => console.log('Modal closed'),
-    onConfirm: () => console.log('Confirmed'),
-    onEdit: () => console.log('Edit clicked'),
+    onClose: () => {},
+    onConfirm: () => {},
+    onEdit: () => {},
     skill: {
       ...mockSkill,
       description:
@@ -94,9 +94,9 @@ export const WithLongDescription: Story = {
 export const WithoutImages: Story = {
   args: {
     isOpen: true,
-    onClose: () => console.log('Modal closed'),
-    onConfirm: () => console.log('Confirmed'),
-    onEdit: () => console.log('Edit clicked'),
+    onClose: () => {},
+    onConfirm: () => {},
+    onEdit: () => {},
     skill: {
       ...mockSkill,
       images: [], // Нет изображений

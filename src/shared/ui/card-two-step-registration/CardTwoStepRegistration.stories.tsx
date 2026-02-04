@@ -55,9 +55,9 @@ export const Filled: Story = {
   args: {
     data: mockData,
     errors: {},
-    onChange: (data) => console.log('onChange:', data),
-    onBack: () => console.log('onBack clicked'),
-    onNext: () => console.log('onNext clicked'),
+    onChange: () => {},
+    onBack: () => {},
+    onNext: () => {},
   },
 };
 
@@ -66,9 +66,9 @@ export const Empty: Story = {
   args: {
     data: {},
     errors: {},
-    onChange: (data) => console.log('onChange:', data),
+    onChange: () => {},
     onBack: undefined,
-    onNext: () => console.log('onNext clicked'),
+    onNext: () => {},
   },
 };
 
@@ -77,8 +77,8 @@ export const WithError: Story = {
   args: {
     data: { ...mockData, wantToLearn: [] },
     errors: mockErrors,
-    onChange: (data) => console.log('onChange:', data),
-    onBack: () => console.log('onBack clicked'),
+    onChange: () => {},
+    onBack: () => {},
     onNext: undefined, // Кнопка "Далее" отключена
   },
 };
@@ -88,9 +88,9 @@ export const Minimal: Story = {
   args: {
     data: { name: 'Иван' },
     errors: {},
-    onChange: (data) => console.log('onChange:', data),
+    onChange: () => {},
     onBack: undefined,
-    onNext: () => console.log('onNext clicked'),
+    onNext: () => {},
   },
 };
 
@@ -99,7 +99,7 @@ export const NoNavigation: Story = {
   args: {
     data: mockData,
     errors: {},
-    onChange: (data) => console.log('onChange:', data),
+    onChange: () => {},
     onBack: undefined,
     onNext: undefined,
   },

@@ -26,7 +26,7 @@ export const TreeView: Story = {
     maxVisible: 3,
     showAllText: 'Все категории',
     collapseText: 'Скрыть',
-    onSelectionChange: (selected) => console.log('Selected:', selected),
+    onSelectionChange: () => {},
   },
 };
 
@@ -36,6 +36,6 @@ export const ListView: Story = {
     maxVisible: 5,
     showAllText: 'Все города',
     collapseText: 'Скрыть',
-    onSelectionChange: (selected) => console.log('Selected cities:', selected),
+    onSelectionChange: () => {},
   },
 };

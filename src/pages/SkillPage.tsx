@@ -86,8 +86,7 @@ const SkillPage: React.FC = () => {
     );
   };
 
-  const handleShareClick = (skillId: number) => {
-    console.log('Поделиться навыком:', skillId);
+  const handleShareClick = () => {
   };
 
   const handleMoreDetailsClick = (skillId: number) => {
@@ -97,7 +96,6 @@ const SkillPage: React.FC = () => {
     }
 
     if (authUser.id === ownerData.id) {
-      console.log('Нельзя отправить запрос самому себе');
       return;
     }
 
@@ -114,8 +112,7 @@ const SkillPage: React.FC = () => {
     );
   };
 
-  const handleMoreOptionsClick = (skillId: number) => {
-    console.log('Доп опции:', skillId);
+  const handleMoreOptionsClick = () => {
   };
 
   const handleUserClick = (targetUserId: number) => {

@@ -85,9 +85,7 @@ const InteractiveFavorites = () => {
     setTimeout(() => setShowTooltip(false), 3000);
   };
 
-  const handleUserClick = (id: number) => {
-    console.log('Переход к пользователю с ID:', id);
-  };
+  const handleUserClick = () => {};
 
   return (
     <div style={{ position: 'relative', minHeight: '400px' }}>
