@@ -12,6 +12,8 @@ import { loginThunk } from '../../features/auth/authSlice';
 import type { SkillType } from '../../widgets/SkillDescription/SkillDescription';
 import { selectCategoryById } from '../../entities/category/model/selectors';
 import { selectSubcategoryById } from '../../entities/subcategory/model/selectors';
+import { selectCityById } from '../../entities/city/model/selectors';
+import store from '../../app/providers/store';
 
 export interface RegisterPageProps {
   onLogoClick?: () => void;
@@ -23,7 +25,7 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
   const dispatch = useAppDispatch();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [registrationData, setRegistrationData] = useState<RegistrationData | null>(null);
+  const [registrationData, setRegistrationData] = useState<RegistrationData | null>(null);  
 
   const error = useAppSelector((state) => state.users.error);
 
@@ -33,7 +35,16 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
   const handleRegistrationSubmit = (data: RegistrationData) => {
     setRegistrationData(data);
 
-    const customSkillId = Date.now();
+    const cityId = parseInt(data.city ?? '', 10);
+
+    // Получаем город из стора для данной реализации api 
+    const state = store.getState(); 
+    const foundCity = selectCityById(state, cityId);
+    if (!foundCity) {
+      console.log('Город не найден');      
+    }
+
+    const customSkillId = Date.now(); 
 
     const newUserPayload = {
       profile: {
@@ -43,8 +54,8 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
         age: '',
         gender: data.gender || '',
         location: {
-          id: 0,
-          name: data.city || '',
+          id: cityId,
+          name: foundCity?.name || 'Город не выбран',
         } as City,
         email: data.email || '',
         password: data.password || '',
@@ -59,7 +70,7 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
         images: data.imagesBase64 ? [data.imagesBase64] : [],
         subcategoriesWantToLearn: (data.wantToLearn || []).map((item) => ({
           id: item.subcategoryId,
-          name: item.name || '',
+          name: item.name || '', // Это поле всегда пустое
           categoryId: item.categoryId || 0,
         })) as Subcategory[],
         liked: 0,
@@ -68,7 +79,7 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogoClick, onClose }) => 
       email: data.email || '',
       password: data.password || '',
     };
-
+console.log('newUserPayload=', newUserPayload);
     dispatch(addUser(newUserPayload));
 
     setIsModalOpen(true);
