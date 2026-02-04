@@ -90,8 +90,7 @@ const SkillPage: React.FC = () => {
     );
   };
 
-  const handleShareClick = () => {
-  };
+  const handleShareClick = () => {};
 
   const handleMoreDetailsClick = (skillId: number) => {
     if (!authUser || !ownerData) {
@@ -116,8 +115,7 @@ const SkillPage: React.FC = () => {
     );
   };
 
-  const handleMoreOptionsClick = () => {
-  };
+  const handleMoreOptionsClick = () => {};
 
   const handleUserClick = (targetUserId: number) => {
     navigate(`/skill/${targetUserId}`);
@@ -155,6 +153,7 @@ const SkillPage: React.FC = () => {
         isLoading={isLoading}
         isLiked={isLiked}
         requestSent={requestSent}
+        isAuth={!!authUser}
         searchValue={searchValue}
         onSearchChange={handleSearchChange}
         isOwner={isOwner}
