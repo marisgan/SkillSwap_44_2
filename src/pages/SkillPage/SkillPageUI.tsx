@@ -16,6 +16,9 @@ export interface SkillPageUIProps {
   isLoading: boolean;
   isLiked: boolean;
   requestSent: boolean;
+  isAuth?: boolean;
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
   isOwner: boolean;
   error: boolean;
 
@@ -34,6 +37,9 @@ export const SkillPageUI: React.FC<SkillPageUIProps> = ({
   isLoading,
   isLiked,
   requestSent,
+  isAuth = false,
+  searchValue = '',
+  onSearchChange,
   isOwner,
   error,
 
@@ -54,7 +60,7 @@ export const SkillPageUI: React.FC<SkillPageUIProps> = ({
 
   return (
     <div className={styles.page}>
-      <Header isAuth={true} showSearch={true} />
+      <Header isAuth={isAuth} searchValue={searchValue} onSearchChange={onSearchChange} />
 
       <main className={styles.mainContent}>
         <div className={styles.skillSection}>
