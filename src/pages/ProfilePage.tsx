@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { ProfilePageUI } from './ProfilePage/ProfilePageUI';
 import type { User } from '../api/types';
 
 import { useAppDispatch, useAppSelector } from '../app/providers/store';
+import { useGlobalSearch } from '../shared/lib/hooks/useGlobalSearch';
 import {
   logout,
   selectAuthChecked,
@@ -14,12 +15,13 @@ import {
 import { getUsersThunk } from '../entities/user/model';
 import { selectAllUsers, selectUsersLoading } from '../entities/user/model/selectors';
 
-const headerOnSearchChange = () => {};
 const headerOnCompactActionClick = () => {};
 
 const ProfilePage = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+
+  const { handleSearchChange } = useGlobalSearch();
 
   const authChecked = useAppSelector(selectAuthChecked);
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
@@ -54,28 +56,28 @@ const ProfilePage = () => {
     return users.find((u) => u.id === currentUserId) ?? null;
   }, [users, currentUserId]);
 
-  useEffect(() => {
-    setError(null);
-
-    if (!currentUserId) {
-      setUserData(null);
-      return;
+  // Используем useMemo для вычисления состояния вместо setState в эффекте
+  const computedUserData = useMemo(() => {
+    if (!currentUserId || usersLoading) {
+      return { userData: null, error: null };
     }
-
-    if (usersLoading) return;
 
     if (!me) {
-      setUserData(null);
-      setError('Пользователь не найден');
-      return;
+      return { userData: null, error: 'Пользователь не найден' };
     }
 
-    setUserData(me);
+    return { userData: me, error: null };
   }, [currentUserId, me, usersLoading]);
+
+  // Инициализируем состояние один раз при монтировании
+  useEffect(() => {
+    setUserData(computedUserData.userData);
+    setError(computedUserData.error);
+  }, [computedUserData]);
 
   return (
     <ProfilePageUI
-      headerOnSearchChange={headerOnSearchChange}
+      headerOnSearchChange={handleSearchChange}
       headerOnCompactActionClick={headerOnCompactActionClick}
       headerOnLogout={headerOnLogout}
       userData={userData}

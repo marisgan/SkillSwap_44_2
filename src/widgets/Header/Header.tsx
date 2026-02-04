@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Logo } from '../../shared/ui/logo';
 import { NavMenu } from '../../shared/ui/nav-menu';
-import { Search } from '../../shared/ui/search';
+import { GlobalSearch } from '../../shared/ui/search/GlobalSearch';
 import { Button } from '../../shared/ui/button';
 import { Icon } from '../../shared/ui/icons';
 import styles from './Header.module.scss';
@@ -15,6 +15,7 @@ import { selectCurrentUserId } from '../../features/auth/selectors';
 import { selectUnreadCountByUser } from '../../features/notifications';
 import NotificationsPopup from '../NotificationsPopup/NotificationsPopup';
 import { useState, useEffect } from 'react';
+import { useGlobalSearch } from '../../shared/lib/hooks/useGlobalSearch';
 
 export interface HeaderProps {
   isAuth?: boolean;
@@ -33,12 +34,13 @@ const Header: React.FC<HeaderProps> = ({
   isAuth = false,
   showSearch = true,
   showMenu = true,
-  onSearchChange,
+  onSearchChange: propOnSearchChange,
+  searchValue: propSearchValue,
   pushToLeft = true,
   compactActions = false,
-  searchValue = '',
   onCompactActionClick,
 }) => {
+  const { searchValue, handleSearchChange } = useGlobalSearch();
   const user = useAppSelector(selectCurrentUser);
   const avatarSrc = isAuth && user?.avatarUrl ? user.avatarUrl : avatarPlaceholder;
   const userName = user?.name ?? 'Профиль';
@@ -54,6 +56,13 @@ const Header: React.FC<HeaderProps> = ({
   const unreadCount = useAppSelector(
     currentUserId ? selectUnreadCountByUser(currentUserId) : () => 0
   );
+
+  const handleSearchEnter = (value: string) => {
+    if (value.trim() && window.location.pathname !== '/') {
+      // Если не на главной странице, переходим на главную с поиском
+      navigate(`/?q=${encodeURIComponent(value.trim())}`);
+    }
+  };
 
   const handleLogout = () => {
     dispatch(logout());
@@ -105,9 +114,10 @@ const Header: React.FC<HeaderProps> = ({
 
         {showSearch && (
           <div className={styles.search}>
-            <Search
-              value={searchValue}
-              onChange={onSearchChange || (() => {})}
+            <GlobalSearch
+              value={propSearchValue !== undefined ? propSearchValue : searchValue}
+              onChange={propOnSearchChange || handleSearchChange}
+              onEnter={handleSearchEnter}
               placeholder='Искать навык'
             />
           </div>
