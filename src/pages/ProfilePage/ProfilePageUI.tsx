@@ -9,6 +9,7 @@ export interface ProfilePageUIProps {
   headerOnSearchChange: (value: string) => void;
   headerOnCompactActionClick: () => void;
   headerOnLogout: () => void;
+  onSaveProfile?: (updatedUser: Partial<User> & { newPassword?: string }) => void;
   userData: User | null;
   isLoading?: boolean;
   error?: string | null;
@@ -17,6 +18,7 @@ export interface ProfilePageUIProps {
 export const ProfilePageUI: React.FC<ProfilePageUIProps> = ({
   headerOnSearchChange,
   headerOnLogout,
+  onSaveProfile,
   userData,
   isLoading = false,
   error = null,
@@ -48,7 +50,7 @@ export const ProfilePageUI: React.FC<ProfilePageUIProps> = ({
             Ошибка: {error}
           </div>
         ) : (
-          <Profile userData={userData} />
+          <Profile userData={userData} onSaveProfile={onSaveProfile}/>
         )}
       </div>
 

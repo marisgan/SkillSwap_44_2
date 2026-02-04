@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 export interface AvatarProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   src?: string;
@@ -7,6 +7,12 @@ export interface AvatarProps extends React.ImgHTMLAttributes<HTMLImageElement> {
 
 const Avatar: React.FC<AvatarProps> = ({ src, fallbackSrc, alt = 'Avatar', ...imgProps }) => {
   const [currentSrc, setCurrentSrc] = useState(src);
+
+  useEffect(() => {
+    if (src !== currentSrc) {
+      setCurrentSrc(src);
+    }
+  }, [src, currentSrc]);
 
   //если картинка не загрузилась - подставляем запасной вариант
   const handleError = () => {

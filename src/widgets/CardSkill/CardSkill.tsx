@@ -10,9 +10,11 @@ import { getFirstName } from '../../shared/helpers/getFirstName';
 import { getAgeFromBirthDate } from '../../shared/helpers/getAgeFromBirthData';
 import type { UserWithSkill } from '../../pages/SkillPage';
 import { useCategoryTag } from '../../shared/lib/hooks/useCategoryTag';
+import { useAppSelector } from '../../app/providers/store';
 
 interface CardSkillProps {
-  user: UserWithSkill;
+  userId?: number;
+  user?: UserWithSkill;
   variant?: 'compact' | 'detailed';
   isLiked?: boolean;
   likesCount?: number;
@@ -21,13 +23,20 @@ interface CardSkillProps {
 }
 
 export const CardSkill: React.FC<CardSkillProps> = ({
-  user,
+  userId,
+  user: propUser,
   variant = 'compact',
   isLiked = false,
   likesCount,
   onLikeClick,
   onDetailClick,
 }) => {
+  const currentUser = useAppSelector((state) =>
+    userId ? state.users.users.find((u) => u.id === userId) : null
+  );
+
+  const user = currentUser || propUser;
+  if (!user) return null;
   const isCompact = variant === 'compact';
   const getTagType = useCategoryTag(); // Используем хук
 
@@ -39,6 +48,7 @@ export const CardSkill: React.FC<CardSkillProps> = ({
     <div className={cardClass}>
       <div className={styles.cardHeader}>
         <Avatar
+          key={user.avatarUrl || user.id}
           src={user.avatarUrl}
           fallbackSrc={avatarPlaceholder}
           alt={user.name}

@@ -22,6 +22,7 @@ const menuItems: MenuItem[] = [
 
 interface ProfileProps {
   userData: User | null;
+  onSaveProfile?: (updatedUser: Partial<User> & { newPassword?: string }) => void;
 }
 
 const Profile: React.FC<ProfileProps> = ({ userData }) => {

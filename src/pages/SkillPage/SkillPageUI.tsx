@@ -67,6 +67,7 @@ export const SkillPageUI: React.FC<SkillPageUIProps> = ({
           <div className={styles.userCardContainer}>
             <CardSkill
               key={skillOwner?.avatarUrl}
+              userId={skillOwner.id}
               user={{
                 ...skillOwner,
                 location: skillOwner.location,
