@@ -68,8 +68,8 @@ export const CompactCard: Story = {
     variant: 'compact',
     isLiked: false,
     likesCount: 42,
-    onLikeClick: () => console.log('Лайк кликнут'),
-    onDetailClick: () => console.log('Подробнее кликнуто'),
+    onLikeClick: () => {},
+    onDetailClick: () => {},
   },
 };
 
@@ -80,8 +80,8 @@ export const CompactCardisLiked: Story = {
     variant: 'compact',
     isLiked: true,
     likesCount: 42,
-    onLikeClick: () => console.log('Лайк кликнут'),
-    onDetailClick: () => console.log('Подробнее кликнуто'),
+    onLikeClick: () => {},
+    onDetailClick: () => {},
   },
 };
 

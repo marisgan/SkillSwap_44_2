@@ -92,9 +92,6 @@ const NavMenu: React.FC<NavMenuProps> = ({
             <div className={styles.dropdownPanel}>
               {grouped.map((group) => {
                 if (group.subcategories.length === 0) return null;
-
-                // const bgColorVar = `var(--color-tag-${group.color})`;
-
                 return (
                   <div key={group.id} className={styles.categoryGroup}>
                     <div className={styles.categoryHeader}>

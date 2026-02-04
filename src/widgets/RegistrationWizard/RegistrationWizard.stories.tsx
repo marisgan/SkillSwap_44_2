@@ -55,7 +55,7 @@ export const Default: Story = {
   args: {
     onLogoClick: () => {},
     onClose: () => {},
-    onSubmit: (data) => console.log('Form submitted:', data),
+    onSubmit: () => {},
   },
 };
 
@@ -63,9 +63,7 @@ export const Default: Story = {
 export const Step1Filled: Story = {
   args: {
     ...Default.args,
-    onSubmit: (data) => {
-      console.log('Step 1 data:', { email: data.email, password: data.password });
-    },
+    onSubmit: () => {},
   },
   render: (args) => {
     const [data, setData] = React.useState<RegistrationData>(mockData);
@@ -85,15 +83,7 @@ export const Step1Filled: Story = {
 export const Step2: Story = {
   args: {
     ...Default.args,
-    onSubmit: (data) => {
-      console.log('Step 2 data:', {
-        name: data.name,
-        birthDate: data.birthDate,
-        gender: data.gender,
-        city: data.city,
-        wantToLearn: data.wantToLearn,
-      });
-    },
+    onSubmit: () => {},
   },
   render: (args) => {
     const [step, setStep] = React.useState(2);
@@ -117,12 +107,7 @@ export const Step2: Story = {
 export const Step3: Story = {
   args: {
     ...Default.args,
-    onSubmit: (data) => {
-      console.log('Step 3 data:', {
-        skillName: data.skillName,
-        description: data.description,
-      });
-    },
+    onSubmit: () => {},
   },
   render: (args) => {
     const [step] = React.useState(3);
@@ -146,7 +131,7 @@ export const Step3: Story = {
 export const WithValidationErrors: Story = {
   args: {
     ...Default.args,
-    onSubmit: (data) => console.log('Attempted submit with errors:', data),
+    onSubmit: () => {},
   },
   render: (args) => {
     const [errors] = React.useState({
@@ -168,7 +153,7 @@ export const WithValidationErrors: Story = {
 export const CustomHandlers: Story = {
   args: {
     onLogoClick: () => alert('Logo clicked!'),
-    onClose: () => console.log('Modal closed'),
+    onClose: () => {},
     onSubmit: (data) => {
       alert(`Регистрация завершена!\nEmail: ${data.email}\nName: ${data.name}`);
     },

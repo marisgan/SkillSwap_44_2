@@ -73,8 +73,8 @@ const generateRandomNotification = (id: string) => {
     id,
     icon: randomIcon,
     text: randomText,
-    onGoTo: () => console.log(`Go to ${id}`),
-    onDismiss: () => console.log(`Dismiss ${id}`),
+    onGoTo: () => {},
+    onDismiss: () => {},
   };
 };
 
@@ -104,8 +104,8 @@ export const NotificationExample: StoryObj<NotificationStoryArgs> = {
       <Notification
         icon={args.icon}
         text={args.text}
-        onDismiss={() => console.log('Dismissed')}
-        onGoTo={args.hasGoTo ? () => console.log('Go to clicked') : undefined}
+        onDismiss={() => {}}
+        onGoTo={args.hasGoTo ? () => {} : undefined}
       />
     </div>
   ),
@@ -140,8 +140,8 @@ export const NotificationCenterExample: StoryObj = {
     ].map((n) => ({
       ...n,
       icon: n.icon as IconNameType,
-      onGoTo: () => console.log(`Go to ${n.id}`),
-      onDismiss: () => console.log(`Dismiss ${n.id}`),
+      onGoTo: () => {},
+      onDismiss: () => {},
     }));
 
     return <NotificationCenter notifications={notifications} />;

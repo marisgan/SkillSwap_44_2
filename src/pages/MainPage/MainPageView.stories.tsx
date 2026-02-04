@@ -23,8 +23,8 @@ const mockUser = {
   ],
   isLiked: false,
   likesCount: 42,
-  onLikeClick: () => console.log('Лайк'),
-  onDetailClick: () => console.log('Подробнее'),
+  onLikeClick: () => {},
+  onDetailClick: () => {},
 };
 
 const popularUsers = [
@@ -141,7 +141,7 @@ export const Default: Story = {
       selectedSkills: [], // пустой массив
       selectedCities: [], // пустой массив
     },
-    onFiltersChange: (v) => console.log('Filters changed:', v),
-    onLikeClick: (userId: number) => console.log(`Лайк пользователю ${userId}`),
+    onFiltersChange: () => {},
+    onLikeClick: () => {},
   },
 };

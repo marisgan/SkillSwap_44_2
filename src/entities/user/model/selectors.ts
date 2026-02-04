@@ -7,7 +7,6 @@ import type { User } from '../../../api/types';
  */
 export const selectAllUsers = (state: RootState): User[] => {
   if (!state.users || !state.users.users) {
-    console.log('selectAllUsers: state.users или state.users.users не найдены');
     return [];
   }
   return state.users.users;
@@ -19,7 +18,6 @@ export const selectAllUsers = (state: RootState): User[] => {
  */
 export const selectUserById = (state: RootState, userId: number): User | null => {
   if (!state.users || !state.users.users) {
-    console.log('selectUserById: state.users или state.users.users не найдены');
     return null;
   }
 
@@ -33,7 +31,6 @@ export const selectUserById = (state: RootState, userId: number): User | null =>
  */
 export const selectUsersLoading = (state: RootState): boolean => {
   if (!state.users || typeof state.users.isLoading === 'undefined') {
-    console.log('selectUsersLoading: state.users или isLoading не найдены');
     return false;
   }
   return state.users.isLoading;
@@ -45,7 +42,6 @@ export const selectUsersLoading = (state: RootState): boolean => {
  */
 export const selectUsersError = (state: RootState): string | null => {
   if (!state.users || typeof state.users.error === 'undefined') {
-    console.log('selectUsersError: state.users или error не найдены');
     return null;
   }
   return state.users.error;
@@ -70,7 +66,6 @@ const attachEmail = (state: RootState, user: User): User => {
 
   // Проверяем наличие credentialsByEmail
   if (!state.users || !state.users.credentialsByEmail) {
-    console.log('attachEmail: credentialsByEmail не найден');
     return user;
   }
 
@@ -80,7 +75,6 @@ const attachEmail = (state: RootState, user: User): User => {
   );
 
   if (!entry?.email) {
-    console.log('attachEmail: email не найден для пользователя', user.id);
     return user;
   }
 
@@ -95,33 +89,28 @@ const attachEmail = (state: RootState, user: User): User => {
 export const selectCurrentUser = (state: RootState): User | null => {
   // 1. Проверка наличия раздела auth
   if (!state.auth) {
-    console.log('selectCurrentUser: state.auth не найден в сторе');
     return null;
   }
 
   // 2. Получаем currentUserId (может быть null)
   const currentUserId = state.auth.currentUserId;
   if (!currentUserId) {
-    console.log('selectCurrentUser: currentUserId отсутствует');
     return null;
   }
 
   // 3. Проверка наличия раздела users
   if (!state.users) {
-    console.log('selectCurrentUser: state.users не найден в сторе');
     return null;
   }
 
   // 4. Проверка наличия массива users
   if (!state.users.users) {
-    console.log('selectCurrentUser: state.users.users не инициализирован');
     return null;
   }
 
   // 5. Ищем пользователя по id
   const foundUser = state.users.users.find((user) => user.id === currentUserId);
   if (!foundUser) {
-    console.log('selectCurrentUser: пользователь не найден по id', currentUserId);
     return null;
   }
 

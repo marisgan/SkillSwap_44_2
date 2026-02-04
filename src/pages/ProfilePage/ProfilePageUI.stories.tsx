@@ -121,7 +121,7 @@ const meta: Meta<typeof ProfilePageUI> = {
                   <UserFavorites
                     users={mockFavoriteUsers}
                     onRemove={() => {}}
-                    onUserClick={(id) => console.log('Navigate to user:', id)}
+                    onUserClick={() => {}}
                   />
                 }
               />

@@ -12,11 +12,9 @@ const Error404Page = () => {
 
   const handleSearchChange = (value: string) => {
     setSearchValue(value);
-    console.log('Search value:', value);
   };
 
   const handleRetry = () => {
-    console.log('Retry clicked');
     alert('Форма обратной связи будет здесь');
   };
 

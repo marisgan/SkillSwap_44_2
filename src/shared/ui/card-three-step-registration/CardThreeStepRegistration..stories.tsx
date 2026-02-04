@@ -91,9 +91,9 @@ export const EmptyForm: Story = {
   args: {
     data: {},
     errors: {},
-    onChange: (data) => console.log('onChange:', data),
-    onBack: () => console.log('onBack clicked'),
-    onNext: () => console.log('onNext clicked'),
+    onChange: () => {},
+    onBack: () => {},
+    onNext: () => {},
   },
 };
 
@@ -102,9 +102,9 @@ export const FilledForm: Story = {
   args: {
     data: mockDataFilled,
     errors: { canTeach: 'Пожалуйста, заполните описание навыка' },
-    onChange: (data) => console.log('onChange:', data),
-    onBack: () => console.log('onBack clicked'),
-    onNext: () => console.log('onNext clicked'),
+    onChange: () => {},
+    onBack: () => {},
+    onNext: () => {},
   },
 };
 
@@ -116,9 +116,9 @@ export const FormWithError: Story = {
       skillName: '',
     },
     errors: { canTeach: 'Название навыка обязательно' },
-    onChange: (data) => console.log('onChange:', data),
-    onBack: () => console.log('onBack clicked'),
-    onNext: () => console.log('onNext clicked'),
+    onChange: () => {},
+    onBack: () => {},
+    onNext: () => {},
   },
 };
 
@@ -127,7 +127,7 @@ export const FormNoButtons: Story = {
   args: {
     data: mockDataFilled,
     errors: {},
-    onChange: (data) => console.log('onChange:', data),
+    onChange: () => {},
   },
 };
 
@@ -136,7 +136,7 @@ export const FormOnlyNextButton: Story = {
   args: {
     data: mockDataFilled,
     errors: {},
-    onChange: (data) => console.log('onChange:', data),
-    onNext: () => console.log('onNext clicked'),
+    onChange: () => {},
+    onNext: () => {},
   },
 };

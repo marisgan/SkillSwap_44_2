@@ -95,9 +95,7 @@ const LoginPage = () => {
 
     try {
       await dispatch(loginThunk({ email, password, redirectTo })).unwrap();
-    } catch {
-      // error already in auth slice
-    }
+    } catch {}
   };
 
   return (

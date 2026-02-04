@@ -21,8 +21,6 @@ type Story = StoryObj<typeof FiltersPanel>;
 export const Default: Story = {
   args: {
     value: DEFAULT_VALUE,
-    onChange: (nextValue) => {
-      console.log('Filters changed:', nextValue);
-    },
+    onChange: () => {},
   },
 };

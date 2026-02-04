@@ -24,7 +24,7 @@ type Story = StoryObj<typeof HeaderLogin>;
 
 export const Default: Story = {
   args: {
-    onLogoClick: () => console.log('Logo clicked'),
-    onClose: () => console.log('Close clicked'),
+    onLogoClick: () => {},
+    onClose: () => {},
   },
 };

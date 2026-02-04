@@ -94,7 +94,6 @@ console.log('newUserPayload=', newUserPayload);
     setIsModalOpen(false);
 
     if (!registrationData) {
-      console.log('Нет данных регистрации');
       navigate('/');
       return;
     }
@@ -103,7 +102,6 @@ console.log('newUserPayload=', newUserPayload);
     const password = registrationData.password;
 
     if (!email || !password) {
-      console.log('Недостаточно данных для авторизации');
       navigate('/login');
       return;
     }
@@ -119,7 +117,6 @@ console.log('newUserPayload=', newUserPayload);
 
       navigate(result.redirectTo);
     } catch (e) {
-      console.log('Ошибка авторизации:', e);
       navigate('/login');
     }
   };
