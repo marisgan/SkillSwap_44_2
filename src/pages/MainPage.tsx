@@ -42,6 +42,8 @@ const MainPage = () => {
 
   // UI state
   const [filters, setFilters] = useState<FiltersValue>(defaultFilters);
+  const [showAllPopular, setShowAllPopular] = useState(false); // новое состояние
+  const [showAllNew, setShowAllNew] = useState(false); // состояние для "Новое"
 
   // redux state
   const allUsers = useAppSelector((state) => state.users.users);
@@ -134,7 +136,7 @@ const MainPage = () => {
   // приводим пользователей к формату карточек (isLiked/likesCount)
   const toCardUsers = useMemo(() => {
     const likedSet = new Set(currentUser?.likedUserIds ?? []);
-    return (list: typeof allUsers) =>
+    return (list: User[]) =>
       list.map((u) => ({
         ...u,
         isLiked: likedSet.has(u.id),
@@ -193,7 +195,7 @@ const MainPage = () => {
   );
 
   // обычные секции (когда нет поиска/фильтров)
-  const popularUsers = useMemo(() => {
+  const allPopularUsers = useMemo(() => {
     if (isMatchMode) return [];
 
     const byId = new Map(allUsers.map((u) => [u.id, u]));
@@ -202,7 +204,14 @@ const MainPage = () => {
     return toCardUsers(snapshot);
   }, [isMatchMode, allUsers, popularIds, toCardUsers]);
 
-  const newUsers = useMemo(() => {
+  // Ограниченный список популярных пользователей (первые 3)
+  const popularUsers = useMemo(() => {
+    if (isMatchMode) return [];
+    return showAllPopular ? allPopularUsers : allPopularUsers.slice(0, 3);
+  }, [isMatchMode, showAllPopular, allPopularUsers]);
+
+  // Все новые пользователи (отсортированные по дате создания)
+  const allNewUsers = useMemo(() => {
     if (isMatchMode) return [];
 
     return toCardUsers(
@@ -210,12 +219,16 @@ const MainPage = () => {
         .sort((a, b) => {
           const dateA = a.createdAt ? Date.parse(a.createdAt) : 0;
           const dateB = b.createdAt ? Date.parse(b.createdAt) : 0;
-
           return dateB - dateA;
         })
-        .slice(0, 3)
     );
   }, [isMatchMode, allUsers, toCardUsers]);
+
+  // Ограниченный список новых пользователей (первые 3)
+  const newUsers = useMemo(() => {
+    if (isMatchMode) return [];
+    return showAllNew ? allNewUsers : allNewUsers.slice(0, 3);
+  }, [isMatchMode, showAllNew, allNewUsers]);
 
   const recommendedUsersAll = useMemo(() => {
     if (isMatchMode) return [];
@@ -247,6 +260,9 @@ const MainPage = () => {
   useEffect(() => {
     resetRecommendedUsers();
     resetMatchUsers();
+    // Сбрасываем состояния развернутых секций при изменении фильтров
+    setShowAllPopular(false);
+    setShowAllNew(false);
   }, [filters, searchValue, resetMatchUsers, resetRecommendedUsers]);
 
   // лайки
@@ -256,6 +272,16 @@ const MainPage = () => {
       return;
     }
     dispatch(toggleLike({ currentUserId, targetUserId }));
+  };
+
+  // Обработчик нажатия на кнопку "Смотреть все" в секции популярных
+  const handleShowAllPopular = () => {
+    setShowAllPopular(true);
+  };
+
+  // Обработчик нажатия на кнопку "Смотреть все" в секции новых
+  const handleShowAllNew = () => {
+    setShowAllNew(true);
   };
 
   return (
@@ -276,6 +302,12 @@ const MainPage = () => {
         onLikeClick={handleLikeClick}
         containerRef={containerRef}
         loadMoreRef={loadMoreRef}
+        showAllPopular={showAllPopular}
+        onShowAllPopular={handleShowAllPopular}
+        allPopularUsers={allPopularUsers}
+        showAllNew={showAllNew}
+        onShowAllNew={handleShowAllNew}
+        allNewUsers={allNewUsers}
       />
     </>
   );
