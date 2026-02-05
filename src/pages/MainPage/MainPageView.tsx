@@ -15,11 +15,16 @@ export type UserCardProps = {
   onDetailClick?: () => void;
 };
 
+type UsersListUser = User & {
+  isLiked?: boolean;
+  likesCount?: number;
+};
+
 interface MainPageViewProps {
-  // для CardsList
-  popularUsers: (User & UserCardProps)[];
-  newUsers: (User & UserCardProps)[];
-  recommendedUsers: (User & UserCardProps)[];
+  // для CardsList 
+  popularUsers: UsersListUser[];
+  newUsers: UsersListUser[];
+  recommendedUsers: UsersListUser[];
 
   //для Header
   isAuth?: boolean;
@@ -31,7 +36,7 @@ interface MainPageViewProps {
   error?: string;
 
   isMatchMode: boolean;
-  matchUsers: (User & UserCardProps)[];
+  matchUsers: UsersListUser[];
 
   filters: FiltersValue;
   onFiltersChange: (v: FiltersValue) => void;
@@ -41,6 +46,14 @@ interface MainPageViewProps {
   //для пагинации
   containerRef: React.RefObject<HTMLDivElement | null>;
   loadMoreRef: React.RefObject<HTMLDivElement | null>;
+
+  showAllPopular: boolean;
+  onShowAllPopular: () => void;
+  allPopularUsers: UsersListUser[];
+  
+  showAllNew: boolean;
+  onShowAllNew: () => void;
+  allNewUsers: UsersListUser[];
 }
 
 export const MainPageView: React.FC<MainPageViewProps> = ({
@@ -55,7 +68,6 @@ export const MainPageView: React.FC<MainPageViewProps> = ({
   isLoading = false,
   error,
 
-  // ✅ обязательно добавить
   isMatchMode,
   matchUsers,
   filters,
@@ -63,11 +75,20 @@ export const MainPageView: React.FC<MainPageViewProps> = ({
   onLikeClick,
   containerRef,
   loadMoreRef,
+
+  showAllPopular,
+  onShowAllPopular,
+  allPopularUsers,
+  
+  showAllNew,
+  onShowAllNew,
+  allNewUsers,
 }) => {
   const navigate = useNavigate();
   const handleUserClick = (userId: number) => {
     navigate(`/skill/${userId}`);
   };
+  
   return (
     <div className={styles.page}>
       <Header isAuth={isAuth} searchValue={searchValue} onSearchChange={onSearchChange} />
@@ -77,7 +98,6 @@ export const MainPageView: React.FC<MainPageViewProps> = ({
         </aside>
 
         <div className={styles.usersListContainer}>
-          {/* можно показать loader/error здесь */}
           {isLoading && <div>Загрузка...</div>}
           {error && <div>{error}</div>}
 
@@ -100,6 +120,10 @@ export const MainPageView: React.FC<MainPageViewProps> = ({
                   users={popularUsers}
                   onLikeClick={onLikeClick}
                   onUserClick={handleUserClick}
+                  showAll={showAllPopular}
+                  onShowAll={onShowAllPopular}
+                  hasMore={!showAllPopular && allPopularUsers.length > 3}
+                  allUsers={allPopularUsers}
                 />
               </div>
 
@@ -110,6 +134,10 @@ export const MainPageView: React.FC<MainPageViewProps> = ({
                   users={newUsers}
                   onLikeClick={onLikeClick}
                   onUserClick={handleUserClick}
+                  showAll={showAllNew}
+                  onShowAll={onShowAllNew}
+                  hasMore={!showAllNew && allNewUsers.length > 3}
+                  allUsers={allNewUsers}
                 />
               </div>
 
@@ -124,7 +152,6 @@ export const MainPageView: React.FC<MainPageViewProps> = ({
               </div>
             </>
           )}
-          {/* sentinel для IntersectionObserver */}
           <div ref={loadMoreRef} style={{ height: 1 }} />
         </div>
       </div>
