@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 
 import { TextArea } from '../../shared/ui/textarea';
 import { TextInput } from '../../shared/ui/textinput';
@@ -27,7 +27,7 @@ export interface PersonalDataProps {
   saveDisabled?: boolean;
   saveOnClick: (newPassword?: string) => void;
   foto: string;
-  iconOnClick: () => void;
+  iconOnClick: (file?: File) => void;
   errors?: {
     email?: string;
     name?: string;
@@ -58,12 +58,34 @@ const PersonalData: React.FC<PersonalDataProps> = ({
 }) => {
   const [showPasswordField, setShowPasswordField] = React.useState(false);
   const [newPassword, setNewPassword] = React.useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const gender: DropdownOption[] = [
     { value: 'male', label: 'мужской' },
     { value: 'female', label: 'женский' },
   ];
+  // Функция, которая октрывает окно выбора файла
+  const handleIconClick = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+  // Функция обрабатывает выбранный файл
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      iconOnClick(file);
+      event.target.value = '';
+    }
+  };
   return (
     <div className={styles.personalDataContainer}>
+      <input
+        type='file'
+        ref={fileInputRef}
+        accept='image/*'
+        onChange={handleFileSelect}
+        style={{ display: 'none' }}
+      />
       <section className={styles.info}>
         <div>
           <TextInput
@@ -115,13 +137,14 @@ const PersonalData: React.FC<PersonalDataProps> = ({
       <section className={styles.personalFoto}>
         <div className={styles.foto}>
           <Avatar
+            key={foto}
             src={foto}
             fallbackSrc={avatarPlaceholder}
             alt={`Фотография пользователя ${nameValue}`}
             className={styles.fotoView}
           />
         </div>
-        <Button variant='primary' className={styles.icon} onClick={iconOnClick}>
+        <Button variant='primary' className={styles.icon} onClick={handleIconClick}>
           <Icon name='galleryEdit' />
         </Button>
       </section>

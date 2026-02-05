@@ -42,6 +42,7 @@ const Header: React.FC<HeaderProps> = ({
 }) => {
   const { searchValue, handleSearchChange } = useGlobalSearch();
   const user = useAppSelector(selectCurrentUser);
+
   const avatarSrc = isAuth && user?.avatarUrl ? user.avatarUrl : avatarPlaceholder;
   const userName = user?.name ?? 'Профиль';
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
@@ -183,6 +184,7 @@ const Header: React.FC<HeaderProps> = ({
               >
                 <span className={styles.profileText}>{`${userName}`}</span>
                 <Avatar
+                  key={user?.avatarUrl || 'default'}
                   src={avatarSrc}
                   fallbackSrc={avatarPlaceholder}
                   alt={`Аватар ${userName}`}

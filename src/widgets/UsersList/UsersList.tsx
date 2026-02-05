@@ -219,6 +219,7 @@ export default function UsersList({
         {visibleUsers.map((user, index) => (
           <div key={user.id} className={styles.cardWrapper} style={{ position: 'relative' }}>
             <CardSkill
+              userId={user.id}
               user={user}
               variant='compact'
               isLiked={authUser?.likedUserIds?.includes(user.id) ?? false}
